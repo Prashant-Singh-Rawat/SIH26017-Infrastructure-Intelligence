@@ -259,6 +259,73 @@ def init_db():
     );
     """)
 
+    # 3b. Comprehensive Land Acquisition Intelligence (RFCTLARR 2013 & Statutory Terminology)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS project_land_intelligence (
+        project_code INTEGER PRIMARY KEY,
+        govt_land_pct REAL NOT NULL DEFAULT 20.0,
+        private_land_pct REAL NOT NULL DEFAULT 65.0,
+        forest_land_pct REAL NOT NULL DEFAULT 10.0,
+        other_institutional_land_pct REAL NOT NULL DEFAULT 5.0,
+        villages_affected INTEGER NOT NULL DEFAULT 4,
+        land_parcels_count INTEGER NOT NULL DEFAULT 48,
+        affected_families_count INTEGER NOT NULL DEFAULT 85,
+        landowners_count INTEGER NOT NULL DEFAULT 120,
+        compensation_assessed_cr REAL NOT NULL DEFAULT 0.0,
+        compensation_awarded_cr REAL NOT NULL DEFAULT 0.0,
+        compensation_paid_pct REAL NOT NULL DEFAULT 0.0,
+        pending_compensation_cr REAL NOT NULL DEFAULT 0.0,
+        compensation_status TEXT NOT NULL DEFAULT 'In Progress',
+        award_status TEXT NOT NULL DEFAULT 'In Progress',
+        possession_status TEXT NOT NULL DEFAULT 'Partial',
+        rr_status TEXT NOT NULL DEFAULT 'In Progress',
+        rr_completion_pct REAL NOT NULL DEFAULT 0.0,
+        consent_required INTEGER NOT NULL DEFAULT 1,
+        consent_obtained_pct REAL NOT NULL DEFAULT 75.0,
+        sia_status TEXT NOT NULL DEFAULT 'Completed',
+        sia_completion_pct REAL NOT NULL DEFAULT 100.0,
+        preliminary_notification_status TEXT NOT NULL DEFAULT 'Completed',
+        declaration_status TEXT NOT NULL DEFAULT 'In Progress',
+        gazette_notification_status TEXT NOT NULL DEFAULT 'Published',
+        pending_court_cases INTEGER NOT NULL DEFAULT 0,
+        stay_orders_count INTEGER NOT NULL DEFAULT 0,
+        objections_count INTEGER NOT NULL DEFAULT 2,
+        grievances_pending INTEGER NOT NULL DEFAULT 3,
+        mutation_issues INTEGER NOT NULL DEFAULT 1,
+        title_disputes INTEGER NOT NULL DEFAULT 0,
+        encumbrance_issues INTEGER NOT NULL DEFAULT 1,
+        forest_clearance_dependency TEXT NOT NULL DEFAULT 'Stage-I Clearance Granted',
+        utility_shifting_dependency TEXT NOT NULL DEFAULT 'In Progress',
+        resettlement_dependency TEXT NOT NULL DEFAULT 'Active',
+        source_tag TEXT NOT NULL DEFAULT '[STATUTORY RFCTLARR 2013]',
+        FOREIGN KEY (project_code) REFERENCES projects(project_code)
+    );
+    """)
+
+    # 3c. Institutional Readiness & Administrative Governance Telemetry
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS project_institutional_readiness (
+        project_code INTEGER PRIMARY KEY,
+        ia_readiness TEXT NOT NULL DEFAULT 'Medium',
+        la_authority_readiness TEXT NOT NULL DEFAULT 'Medium',
+        district_admin_readiness TEXT NOT NULL DEFAULT 'High',
+        pending_approvals_count INTEGER NOT NULL DEFAULT 2,
+        approval_dependency_count INTEGER NOT NULL DEFAULT 3,
+        inter_department_dependencies INTEGER NOT NULL DEFAULT 2,
+        inter_state_dependency INTEGER NOT NULL DEFAULT 0,
+        inter_agency_dependency INTEGER NOT NULL DEFAULT 1,
+        last_review_date TEXT,
+        days_since_last_review INTEGER NOT NULL DEFAULT 14,
+        reporting_timeliness TEXT NOT NULL DEFAULT 'On Time',
+        reporting_completeness REAL NOT NULL DEFAULT 92.0,
+        previous_delay_history TEXT NOT NULL DEFAULT 'Minor Schedule Revision',
+        corrective_action_status TEXT NOT NULL DEFAULT 'In Progress',
+        escalation_status TEXT NOT NULL DEFAULT 'Normal',
+        source_tag TEXT NOT NULL DEFAULT '[ADMINISTRATIVE GOVERNANCE]',
+        FOREIGN KEY (project_code) REFERENCES projects(project_code)
+    );
+    """)
+
     # 4. Sector Benchmarks
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS sector_benchmarks (
@@ -820,6 +887,95 @@ def init_db():
         ('ph_400277_05', 400277, 'paimana_2026_05', '2026-05-31', 0.24, 'Low Delay Risk', 45, 1.5, 'Low Delay Risk', 'UNCHANGED', 'v2.1.0', 0)
         """)
 
+    # Seed Comprehensive Land Intelligence from simulated_land_gis + projects if empty
+    cursor.execute("SELECT COUNT(*) FROM project_land_intelligence;")
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("""
+        INSERT OR IGNORE INTO project_land_intelligence (
+            project_code, govt_land_pct, private_land_pct, forest_land_pct, other_institutional_land_pct,
+            villages_affected, land_parcels_count, affected_families_count, landowners_count,
+            compensation_assessed_cr, compensation_awarded_cr, compensation_paid_pct, pending_compensation_cr,
+            compensation_status, award_status, possession_status, rr_status, rr_completion_pct,
+            consent_required, consent_obtained_pct, sia_status, sia_completion_pct,
+            preliminary_notification_status, declaration_status, gazette_notification_status,
+            pending_court_cases, stay_orders_count, objections_count, grievances_pending,
+            mutation_issues, title_disputes, encumbrance_issues,
+            forest_clearance_dependency, utility_shifting_dependency, resettlement_dependency, source_tag
+        )
+        SELECT 
+            p.project_code,
+            20.0,
+            65.0,
+            10.0,
+            5.0,
+            MAX(1, CAST(COALESCE(s.land_required_acres, 100.0) / 30.0 AS INT)),
+            MAX(5, CAST(COALESCE(s.land_required_acres, 100.0) * 1.6 AS INT)),
+            COALESCE(s.affected_families_count, 85),
+            MAX(8, CAST(COALESCE(s.land_required_acres, 100.0) * 2.1 AS INT)),
+            ROUND(COALESCE(s.land_required_acres, 100.0) * 0.28, 2),
+            ROUND(COALESCE(s.land_required_acres, 100.0) * 0.25, 2),
+            ROUND(MAX(0.0, MIN(100.0, COALESCE(s.land_acquired_pct, 50.0) * 0.92)), 1),
+            ROUND((COALESCE(s.land_required_acres, 100.0) * 0.25) * (1.0 - (MAX(0.0, MIN(100.0, COALESCE(s.land_acquired_pct, 50.0) * 0.92)) / 100.0)), 2),
+            CASE WHEN COALESCE(s.land_acquired_pct, 50.0) >= 95.0 THEN 'Disbursed' WHEN COALESCE(s.land_acquired_pct, 50.0) >= 60.0 THEN 'In Progress' ELSE 'Lagging' END,
+            CASE WHEN COALESCE(s.land_acquired_pct, 50.0) >= 80.0 THEN 'Completed' ELSE 'In Progress' END,
+            CASE WHEN COALESCE(s.land_acquired_pct, 50.0) >= 90.0 THEN 'Substantial' WHEN COALESCE(s.land_acquired_pct, 50.0) >= 40.0 THEN 'Partial' ELSE 'Critical Hold' END,
+            CASE WHEN COALESCE(s.land_acquired_pct, 50.0) >= 85.0 THEN 'Completed' ELSE 'In Progress' END,
+            ROUND(MAX(0.0, MIN(100.0, COALESCE(s.land_acquired_pct, 50.0) * 0.85)), 1),
+            1,
+            ROUND(MAX(50.0, MIN(100.0, COALESCE(s.land_acquired_pct, 50.0) + 12.0)), 1),
+            'Completed',
+            100.0,
+            'Completed',
+            CASE WHEN COALESCE(s.land_acquired_pct, 50.0) >= 50.0 THEN 'Completed' ELSE 'In Progress' END,
+            'Published',
+            COALESCE(s.active_legal_disputes, 0),
+            CASE WHEN COALESCE(s.active_legal_disputes, 0) >= 2 THEN 1 ELSE 0 END,
+            MAX(1, COALESCE(s.active_legal_disputes, 0) + 1),
+            MAX(2, COALESCE(s.active_legal_disputes, 0) * 2),
+            CASE WHEN COALESCE(s.active_legal_disputes, 0) > 0 THEN 2 ELSE 0 END,
+            CASE WHEN COALESCE(s.active_legal_disputes, 0) > 1 THEN 1 ELSE 0 END,
+            CASE WHEN COALESCE(s.land_acquired_pct, 50.0) < 60.0 THEN 2 ELSE 1 END,
+            CASE WHEN COALESCE(s.land_clearance_status, '') LIKE '%Forest%' THEN 'Pending MoEFCC Stage-II Clearance' ELSE 'Stage-I Clearance Granted' END,
+            CASE WHEN COALESCE(s.land_acquired_pct, 50.0) < 70.0 THEN 'Pending DISCOM & Gas Pipeline Relocation' ELSE '90% Utility Handover Complete' END,
+            CASE WHEN COALESCE(s.affected_families_count, 0) > 100 THEN 'Resettlement Colony Under Construction' ELSE 'Direct Financial Compensation' END,
+            '[STATUTORY RFCTLARR 2013]'
+        FROM projects p
+        LEFT JOIN simulated_land_gis s ON p.project_code = s.project_code;
+        """)
+
+    # Seed Institutional Readiness if empty
+    cursor.execute("SELECT COUNT(*) FROM project_institutional_readiness;")
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("""
+        INSERT OR IGNORE INTO project_institutional_readiness (
+            project_code, ia_readiness, la_authority_readiness, district_admin_readiness,
+            pending_approvals_count, approval_dependency_count, inter_department_dependencies,
+            inter_state_dependency, inter_agency_dependency, last_review_date,
+            days_since_last_review, reporting_timeliness, reporting_completeness,
+            previous_delay_history, corrective_action_status, escalation_status, source_tag
+        )
+        SELECT 
+            p.project_code,
+            CASE WHEN p.is_delayed = 1 THEN 'Medium' ELSE 'High' END,
+            CASE WHEN COALESCE(s.land_acquired_pct, 50.0) < 50.0 THEN 'Low' ELSE 'High' END,
+            'High',
+            CASE WHEN p.is_delayed = 1 THEN 4 ELSE 1 END,
+            CASE WHEN p.is_delayed = 1 THEN 5 ELSE 2 END,
+            CASE WHEN p.is_delayed = 1 THEN 3 ELSE 1 END,
+            0,
+            CASE WHEN p.is_delayed = 1 THEN 2 ELSE 1 END,
+            '2026-05-15',
+            CASE WHEN p.is_delayed = 1 THEN 26 ELSE 11 END,
+            CASE WHEN p.is_delayed = 1 THEN 'Minor Lag' ELSE 'On Time' END,
+            CASE WHEN p.is_delayed = 1 THEN 88.0 ELSE 96.0 END,
+            CASE WHEN p.is_delayed = 1 THEN 'Timeline Slippage Logged' ELSE 'On Schedule' END,
+            CASE WHEN p.is_delayed = 1 THEN 'Review Committee Convened' ELSE 'Standard Monitoring' END,
+            CASE WHEN p.is_delayed = 1 THEN 'Inter-Agency Coordination Required' ELSE 'Normal' END,
+            '[ADMINISTRATIVE GOVERNANCE]'
+        FROM projects p
+        LEFT JOIN simulated_land_gis s ON p.project_code = s.project_code;
+        """)
+
     conn.commit()
     conn.close()
 
@@ -1085,6 +1241,96 @@ def record_prediction_history(
         conn.close()
     except Exception as e:
         print(f"[PREDICTION HISTORY FAILURE] Could not record prediction history: {e}")
+
+def get_project_land_intelligence(project_code: int) -> Optional[Dict[str, Any]]:
+    """Fetches comprehensive land acquisition intelligence for a project."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(adapt_query("SELECT * FROM project_land_intelligence WHERE project_code = ?;"), (project_code,))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def get_project_institutional_readiness(project_code: int) -> Optional[Dict[str, Any]]:
+    """Fetches institutional readiness and administrative telemetry for a project."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(adapt_query("SELECT * FROM project_institutional_readiness WHERE project_code = ?;"), (project_code,))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def save_project_land_intelligence(project_code: int, data: Dict[str, Any]) -> bool:
+    """Updates or inserts land acquisition intelligence for a project."""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cols = [
+            "govt_land_pct", "private_land_pct", "forest_land_pct", "other_institutional_land_pct",
+            "villages_affected", "land_parcels_count", "affected_families_count", "landowners_count",
+            "compensation_assessed_cr", "compensation_awarded_cr", "compensation_paid_pct", "pending_compensation_cr",
+            "compensation_status", "award_status", "possession_status", "rr_status", "rr_completion_pct",
+            "consent_required", "consent_obtained_pct", "sia_status", "sia_completion_pct",
+            "preliminary_notification_status", "declaration_status", "gazette_notification_status",
+            "pending_court_cases", "stay_orders_count", "objections_count", "grievances_pending",
+            "mutation_issues", "title_disputes", "encumbrance_issues",
+            "forest_clearance_dependency", "utility_shifting_dependency", "resettlement_dependency"
+        ]
+        present_cols = [c for c in cols if c in data]
+        if not present_cols:
+            conn.close()
+            return False
+        
+        cursor.execute(adapt_query("SELECT project_code FROM project_land_intelligence WHERE project_code = ?;"), (project_code,))
+        if cursor.fetchone():
+            set_clause = ", ".join([f"{c} = ?" for c in present_cols])
+            vals = [data[c] for c in present_cols] + [project_code]
+            cursor.execute(adapt_query(f"UPDATE project_land_intelligence SET {set_clause} WHERE project_code = ?;"), vals)
+        else:
+            all_cols = ["project_code"] + present_cols
+            placeholders = ", ".join(["?"] * len(all_cols))
+            vals = [project_code] + [data[c] for c in present_cols]
+            cursor.execute(adapt_query(f"INSERT INTO project_land_intelligence ({', '.join(all_cols)}) VALUES ({placeholders});"), vals)
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[SAVE LAND INTEL FAILURE] Could not save land intel for #{project_code}: {e}")
+        return False
+
+def save_project_institutional_readiness(project_code: int, data: Dict[str, Any]) -> bool:
+    """Updates or inserts institutional readiness for a project."""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cols = [
+            "ia_readiness", "la_authority_readiness", "district_admin_readiness",
+            "pending_approvals_count", "approval_dependency_count", "inter_department_dependencies",
+            "inter_state_dependency", "inter_agency_dependency", "last_review_date",
+            "days_since_last_review", "reporting_timeliness", "reporting_completeness",
+            "previous_delay_history", "corrective_action_status", "escalation_status"
+        ]
+        present_cols = [c for c in cols if c in data]
+        if not present_cols:
+            conn.close()
+            return False
+        
+        cursor.execute(adapt_query("SELECT project_code FROM project_institutional_readiness WHERE project_code = ?;"), (project_code,))
+        if cursor.fetchone():
+            set_clause = ", ".join([f"{c} = ?" for c in present_cols])
+            vals = [data[c] for c in present_cols] + [project_code]
+            cursor.execute(adapt_query(f"UPDATE project_institutional_readiness SET {set_clause} WHERE project_code = ?;"), vals)
+        else:
+            all_cols = ["project_code"] + present_cols
+            placeholders = ", ".join(["?"] * len(all_cols))
+            vals = [project_code] + [data[c] for c in present_cols]
+            cursor.execute(adapt_query(f"INSERT INTO project_institutional_readiness ({', '.join(all_cols)}) VALUES ({placeholders});"), vals)
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[SAVE INST READINESS FAILURE] Could not save readiness for #{project_code}: {e}")
+        return False
 
 if __name__ == "__main__":
     init_db()

@@ -126,13 +126,23 @@ async def get_optional_user(
 def require_role(allowed_roles: List[str]):
     """
     Role-Based Access Control (RBAC) guard.
-    Enforces minimum role permissions server-side.
+    Enforces minimum role permissions server-side with strict hierarchy validation.
+    Read-only roles (AUDITOR, VIEWER) are strictly prevented from executing mutations.
     """
     allowed_upper = [ROLE_ALIASES.get(r.upper(), r.upper()) for r in allowed_roles]
     async def role_checker(current_user: UserClaims = Depends(get_current_user)):
         user_role = ROLE_ALIASES.get(current_user.role.upper(), current_user.role.upper())
         if user_role in ["ADMIN", "NATIONAL_ADMIN"] or user_role in allowed_upper:
             return current_user
+
+        # Hierarchy evaluation: Higher ranking operational roles inherit operational access
+        user_level = ROLE_HIERARCHY.get(user_role, 0)
+        operational_allowed = [r for r in allowed_upper if r not in ["AUDITOR", "VIEWER"]]
+        if operational_allowed and user_role not in ["AUDITOR", "VIEWER"]:
+            min_req_level = min(ROLE_HIERARCHY.get(r, 99) for r in operational_allowed)
+            if user_level >= min_req_level:
+                return current_user
+
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={

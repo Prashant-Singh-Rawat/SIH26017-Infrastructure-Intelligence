@@ -571,12 +571,97 @@ def client_navigation_action(action: str, target_tab: str = "", project_code: Op
         "client_execution_instruction": f"Client will execute {action} on tab '{target_tab}' with project #{project_code}"
     }
 
+def get_project_risk_dossier(project_code: int) -> Dict[str, Any]:
+    """Retrieve the unified 10-dimension risk profile, data confidence score, milestone timeline, and root risk drivers for a project.
+    
+    Args:
+        project_code: The numeric identifier of the project (e.g. 706718).
+    """
+    from backend.database import get_db_connection, adapt_query, get_project_land_intelligence, get_project_institutional_readiness
+    from backend.land_engine import evaluate_current_risk, evaluate_milestone_timeline
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(adapt_query("SELECT * FROM projects WHERE project_code = ?;"), (project_code,))
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return {"error": f"Project #{project_code} not found."}
+    proj = dict(row)
+    land = get_project_land_intelligence(project_code) or {}
+    inst = get_project_institutional_readiness(project_code) or {}
+    cr = evaluate_current_risk(proj, land, inst)
+    milestones = evaluate_milestone_timeline(land, proj)
+    return {
+        "project_code": project_code,
+        "project_name": proj.get("project_name"),
+        "overall_risk_pct": cr["overall_risk_pct"],
+        "overall_risk_tier": cr["overall_risk_tier"],
+        "scorecard": cr["scorecard"],
+        "data_confidence": cr["data_confidence"],
+        "why_high_risk": cr["why_high_risk"],
+        "top_risk_drivers": cr["top_risk_drivers"],
+        "milestones_summary": [f"{m['stage_name']}: {m['status']}" for m in milestones]
+    }
+
+def get_future_risk_forecast(project_code: int) -> Dict[str, Any]:
+    """Retrieve predictive 3-month, 6-month, and 12-month future risk forecasts, no-action projections, and expected delays for a project.
+    
+    Args:
+        project_code: The numeric identifier of the project (e.g. 706718).
+    """
+    from backend.database import get_db_connection, adapt_query, get_project_land_intelligence, get_project_institutional_readiness
+    from backend.land_engine import evaluate_current_risk, evaluate_future_forecast
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(adapt_query("SELECT * FROM projects WHERE project_code = ?;"), (project_code,))
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return {"error": f"Project #{project_code} not found."}
+    proj = dict(row)
+    land = get_project_land_intelligence(project_code) or {}
+    inst = get_project_institutional_readiness(project_code) or {}
+    cr = evaluate_current_risk(proj, land, inst)
+    ff = evaluate_future_forecast(proj, land, inst, current_risk=cr)
+    return {
+        "project_code": project_code,
+        "project_name": proj.get("project_name"),
+        "current_status": ff["current_status"],
+        "forecast_3m": ff["forecast_3m"],
+        "forecast_6m": ff["forecast_6m"],
+        "forecast_12m": ff["forecast_12m"],
+        "no_action_forecast": ff["no_action_forecast"],
+        "disclaimer": ff["disclaimer"]
+    }
+
+def get_project_historical_trends(project_code: int) -> Dict[str, Any]:
+    """Retrieve retrospective 3M/6M/12M progress velocities, delay acceleration rates, and trend direction (Improving/Stable/Deteriorating) for a project.
+    
+    Args:
+        project_code: The numeric identifier of the project (e.g. 706718).
+    """
+    from backend.database import get_db_connection, adapt_query, get_project_land_intelligence
+    from backend.land_engine import evaluate_historical_trends
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(adapt_query("SELECT * FROM projects WHERE project_code = ?;"), (project_code,))
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return {"error": f"Project #{project_code} not found."}
+    proj = dict(row)
+    land = get_project_land_intelligence(project_code) or {}
+    return evaluate_historical_trends(project_code, proj, land)
+
 # Mapping of all exposed tools for Gemini execution dispatch
 ASSISTANT_TOOLS = [
     search_projects,
     get_project_details,
     get_project_ml_risk_and_delay,
     get_land_acquisition_bottlenecks,
+    get_project_risk_dossier,
+    get_future_risk_forecast,
+    get_project_historical_trends,
     get_critical_alerts,
     get_dashboard_summary_metrics,
     get_data_quality_metrics,

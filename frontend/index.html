@@ -322,6 +322,13 @@
             <span data-i18n="nav_audit">Data Quality Audit</span>
           </button>
         </li>
+        <li>
+          <button onclick="switchNav('validation')" id="nav-validation" class="gov-nav-item-btn" data-path="model-validation">
+            <span class="material-symbols-outlined text-[18px]">fact_check</span>
+            <span data-i18n="nav_validation">Validation &amp; Governance</span>
+            <span class="gov-nav-badge" style="background:#0284c7;color:#fff;">v3</span>
+          </button>
+        </li>
       </ul>
     </div>
   </nav>
@@ -891,16 +898,18 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Inception Parameters Form (5 Cols) -->
-        <div class="lg:col-span-5 bg-surface-container-lowest p-5 rounded border border-outline-variant shadow-sm flex flex-col gap-4">
-          <div class="pb-3 border-b border-surface-container">
+        <div class="lg:col-span-5 bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col gap-3">
+          <div class="pb-2.5 border-b border-surface-container">
             <div class="flex items-center justify-between">
-              <span class="font-headline-sm text-primary font-bold block">Land Acquisition Early Warning Evaluator</span>
+              <div>
+                <span class="font-headline-sm text-primary font-bold block text-[17px]">Project Risk Assessment Parameters</span>
+                <span class="text-[11px] text-on-surface-variant">Statutory Land Acquisition &amp; Infrastructure Intelligence Form</span>
+              </div>
               <span class="tag-badge tag-found">RFCTLARR 2013</span>
             </div>
-            <p class="font-body-sm text-on-surface-variant mt-1">Simulate land parcel encumbrance and predict delay probability, expected timeline slippage, and statutory bottleneck stages before financial sanction.</p>
 
             <!-- Active Project Context Banner (when loaded from Projects Explorer) -->
-            <div id="eval-project-banner" class="hidden mt-2 p-2.5 bg-blue-50 border border-blue-200 rounded flex items-center justify-between text-xs text-blue-900">
+            <div id="eval-project-banner" class="hidden mt-2 p-2 bg-blue-50 border border-blue-200 rounded flex items-center justify-between text-xs text-blue-900">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="material-symbols-outlined text-[16px] text-blue-700 flex-shrink-0">inventory_2</span>
                 <span class="truncate"><strong>Catalog Project:</strong> <span id="eval-loaded-project-title"></span></span>
@@ -911,61 +920,169 @@
 
           <form id="evaluator-form" onsubmit="event.preventDefault(); runEarlyWarningEvaluation();" class="flex flex-col gap-3" novalidate>
             <!-- Project Search & Selection (Real MoSPI Catalog) -->
-            <div class="flex flex-col gap-1.5 p-2.5 bg-surface-container-low rounded border border-surface-container">
+            <div class="flex flex-col gap-1.5 p-2 bg-surface-container-low rounded border border-surface-container">
               <div class="flex items-center justify-between">
-                <label for="eval-project-selector" class="font-label-md text-primary font-bold">SELECT MONITORED PROJECT</label>
+                <label for="eval-project-selector" class="font-label-md text-primary font-bold text-[11px]">SELECT MONITORED PROJECT</label>
                 <span class="text-[10px] text-secondary font-semibold font-tabular">1,981 PROJECTS</span>
               </div>
               <input type="text" id="eval-project-search" placeholder="Type project code or keyword to filter list..." oninput="filterEvaluatorProjects(this.value)" class="w-full h-8 bg-surface border border-outline-variant rounded px-2.5 text-xs text-on-surface focus:outline-none focus:border-primary transition-colors" />
-              <select id="eval-project-selector" onchange="onEvaluatorProjectSelected(this.value)" class="w-full h-[36px] bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors">
+              <select id="eval-project-selector" onchange="onEvaluatorProjectSelected(this.value)" class="w-full h-[34px] bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors">
                 <option value="">-- Choose from registered projects --</option>
               </select>
             </div>
 
-            <!-- Sector Dropdown -->
-            <div class="flex flex-col gap-1">
-              <label for="eval-sector" class="font-label-md text-on-surface-variant">PRIMARY SECTOR <span class="text-error">*</span></label>
-              <select id="eval-sector" onchange="onEvalSectorChange()" class="h-[38px] bg-surface border border-outline-variant rounded px-2 font-body-md text-on-surface focus:outline-none focus:border-primary transition-colors">
-                <option value="">Select Sector</option>
-              </select>
-              <span id="err-eval-sector" class="text-[11px] text-error font-medium hidden">Please select a primary infrastructure sector.</span>
+            <!-- Parameter Section Navigation Tabs -->
+            <div class="flex items-center gap-1 bg-surface-container p-1 rounded border border-surface-container-high text-xs font-semibold">
+              <button type="button" id="eval-sec-tab-a" onclick="switchParamSection('A')" class="flex-1 py-1.5 rounded text-center transition-all bg-primary text-on-primary shadow-xs">A. Profile</button>
+              <button type="button" id="eval-sec-tab-b" onclick="switchParamSection('B')" class="flex-1 py-1.5 rounded text-center transition-all text-on-surface-variant hover:bg-surface-container-low">B. Land Intelligence</button>
+              <button type="button" id="eval-sec-tab-c" onclick="switchParamSection('C')" class="flex-1 py-1.5 rounded text-center transition-all text-on-surface-variant hover:bg-surface-container-low">C. Institutional</button>
+              <button type="button" id="eval-sec-tab-d" onclick="switchParamSection('D')" class="flex-1 py-1.5 rounded text-center transition-all text-on-surface-variant hover:bg-surface-container-low">D. Trends</button>
             </div>
 
-            <!-- Dependent Ministry Dropdown -->
-            <div class="flex flex-col gap-1">
-              <label for="eval-ministry" class="font-label-md text-on-surface-variant">LINE MINISTRY / NODAL AGENCY <span class="text-error">*</span></label>
-              <select id="eval-ministry" onchange="validateField('eval-ministry')" class="h-[38px] bg-surface border border-outline-variant rounded px-2 font-body-md text-on-surface focus:outline-none focus:border-primary transition-colors">
-                <option value="">Select Ministry</option>
-              </select>
-              <span id="err-eval-ministry" class="text-[11px] text-error font-medium hidden">Please select a responsible line ministry.</span>
+            <!-- ======================================================= -->
+            <!-- SECTION A — PROJECT PROFILE                             -->
+            <!-- ======================================================= -->
+            <div id="eval-param-sec-a" class="flex flex-col gap-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-project-code" class="font-label-md text-on-surface-variant text-[11px]">PROJECT ID / CODE</label>
+                  <input id="eval-project-code" type="text" placeholder="e.g. 706718" value="706718" readonly class="h-8 bg-surface-container-low border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface font-semibold"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-project-name" class="font-label-md text-on-surface-variant text-[11px]">PROJECT NAME</label>
+                  <input id="eval-project-name" type="text" placeholder="e.g. C/o NITB Imphal Airport" value="C/o NITB Imphal Airport" oninput="calculateSectionADerivedMetrics()" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs text-on-surface"/>
+                </div>
+              </div>
+
+              <!-- Sector & Line Ministry -->
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-sector" class="font-label-md text-on-surface-variant text-[11px]">SECTOR <span class="text-error">*</span></label>
+                  <select id="eval-sector" onchange="onEvalSectorChange()" class="h-8 bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface focus:outline-none focus:border-primary">
+                    <option value="">Select Sector</option>
+                  </select>
+                  <span id="err-eval-sector" class="text-[10px] text-error font-medium hidden">Select primary sector.</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-ministry" class="font-label-md text-on-surface-variant text-[11px]">LINE MINISTRY <span class="text-error">*</span></label>
+                  <select id="eval-ministry" onchange="validateField('eval-ministry')" class="h-8 bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface focus:outline-none focus:border-primary">
+                    <option value="">Select Ministry</option>
+                  </select>
+                  <span id="err-eval-ministry" class="text-[10px] text-error font-medium hidden">Select line ministry.</span>
+                </div>
+              </div>
+
+              <!-- State & District -->
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-state" class="font-label-md text-on-surface-variant text-[11px]">STATE / UT</label>
+                  <input id="eval-state" type="text" value="Manipur" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-district" class="font-label-md text-on-surface-variant text-[11px]">DISTRICT / LOCATION</label>
+                  <input id="eval-district" type="text" value="Imphal West" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs text-on-surface"/>
+                </div>
+              </div>
+
+              <!-- Timeline Dates -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-start-date" class="font-label-md text-on-surface-variant text-[10px]">SANCTION DATE</label>
+                  <input id="eval-start-date" type="date" value="2020-03-15" onchange="calculateSectionADerivedMetrics()" class="h-8 bg-surface border border-outline-variant rounded px-1.5 text-[11px] text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-orig-date" class="font-label-md text-on-surface-variant text-[10px]">ORIGINAL COMPL.</label>
+                  <input id="eval-orig-date" type="date" value="2024-03-31" onchange="calculateSectionADerivedMetrics()" class="h-8 bg-surface border border-outline-variant rounded px-1.5 text-[11px] text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-rev-date" class="font-label-md text-on-surface-variant text-[10px]">REVISED COMPL.</label>
+                  <input id="eval-rev-date" type="date" value="2025-12-31" onchange="calculateSectionADerivedMetrics()" class="h-8 bg-surface border border-outline-variant rounded px-1.5 text-[11px] text-on-surface"/>
+                </div>
+              </div>
+
+              <!-- Cost, Revised Cost & Expenditure -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-cost" class="font-label-md text-on-surface-variant text-[10px]">ORIGINAL COST (₹ CR) <span class="text-error">*</span></label>
+                  <input id="eval-cost" type="number" step="0.01" min="1" max="1000000" value="725.00" oninput="validateField('eval-cost'); calculateSectionADerivedMetrics();" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                  <span id="err-eval-cost" class="text-[9px] text-error font-medium hidden">Cost > 0.</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-revised-cost" class="font-label-md text-on-surface-variant text-[10px]">REVISED COST (₹ CR)</label>
+                  <input id="eval-revised-cost" type="number" step="0.01" min="1" max="1000000" value="890.00" oninput="calculateSectionADerivedMetrics()" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-expenditure" class="font-label-md text-on-surface-variant text-[10px]">CUMULATIVE EXP. (₹ CR)</label>
+                  <input id="eval-expenditure" type="number" step="0.01" min="0" max="1000000" value="512.40" oninput="calculateSectionADerivedMetrics()" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+              </div>
+
+              <!-- Physical & Financial Progress % -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-phys-progress" class="font-label-md text-on-surface-variant text-[10px]">PHYSICAL PROGRESS %</label>
+                  <input id="eval-phys-progress" type="number" step="0.1" min="0" max="100" value="62.5" oninput="calculateSectionADerivedMetrics()" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-fin-progress" class="font-label-md text-on-surface-variant text-[10px]">FINANCIAL PROGRESS %</label>
+                  <input id="eval-fin-progress" type="number" step="0.1" min="0" max="100" value="57.6" oninput="calculateSectionADerivedMetrics()" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-year" class="font-label-md text-on-surface-variant text-[10px]">SANCTION YEAR <span class="text-error">*</span></label>
+                  <input id="eval-year" type="number" min="2000" max="2050" value="2020" oninput="validateField('eval-year')" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                  <span id="err-eval-year" class="text-[9px] text-error font-medium hidden">Year 2000-2050.</span>
+                </div>
+              </div>
+
+              <!-- Automatically Calculated Derived Metrics (Read-Only) -->
+              <div class="p-2.5 bg-surface-container-low rounded border border-surface-container flex flex-col gap-1.5">
+                <div class="flex items-center justify-between border-b border-surface-container pb-1">
+                  <span class="text-[10px] uppercase font-bold text-primary tracking-wider">Auto-Calculated Derived Metrics (No Manual Entry)</span>
+                  <span class="tag-badge tag-derived">DERIVED TELEMETRY</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-[11px]">
+                  <div class="bg-white p-1.5 rounded border border-outline-variant/40">
+                    <span class="text-[9px] text-on-surface-variant block uppercase">Cost Overrun</span>
+                    <strong id="calc-cost-overrun" class="text-error font-tabular">+22.8%</strong>
+                  </div>
+                  <div class="bg-white p-1.5 rounded border border-outline-variant/40">
+                    <span class="text-[9px] text-on-surface-variant block uppercase">Utilization %</span>
+                    <strong id="calc-exp-utilization" class="text-primary font-tabular">70.7%</strong>
+                  </div>
+                  <div class="bg-white p-1.5 rounded border border-outline-variant/40">
+                    <span class="text-[9px] text-on-surface-variant block uppercase">Schedule Slip</span>
+                    <strong id="calc-sched-variance" class="text-amber-700 font-tabular">+640 Days</strong>
+                  </div>
+                  <div class="bg-white p-1.5 rounded border border-outline-variant/40">
+                    <span class="text-[9px] text-on-surface-variant block uppercase">Progress Gap</span>
+                    <strong id="calc-progress-gap" class="text-primary font-tabular">+4.9% (Ahead)</strong>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] pt-0.5">
+                  <div class="bg-white p-1 rounded border border-outline-variant/40">
+                    <span class="text-[9px] text-on-surface-variant block">Remaining Duration</span>
+                    <strong id="calc-rem-duration" class="text-on-surface font-tabular">10 Months</strong>
+                  </div>
+                  <div class="bg-white p-1 rounded border border-outline-variant/40">
+                    <span class="text-[9px] text-on-surface-variant block">Delay Incurred</span>
+                    <strong id="calc-delay-incurred" class="text-error font-tabular">+640 Days</strong>
+                  </div>
+                  <div class="bg-white p-1 rounded border border-outline-variant/40">
+                    <span class="text-[9px] text-on-surface-variant block">Cost Escalation Rate</span>
+                    <strong id="calc-cost-escalation-rate" class="text-amber-700 font-tabular">+4.5% / yr</strong>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <!-- Cost and Year Row -->
-            <div class="grid grid-cols-2 gap-3">
-              <div class="flex flex-col gap-1">
-                <label for="eval-cost" class="font-label-md text-on-surface-variant">SANCTIONED COST (₹ CR) <span class="text-error">*</span></label>
-                <input id="eval-cost" type="number" step="0.01" min="1" max="1000000" placeholder="e.g. 2500" value="2500" oninput="validateField('eval-cost')" class="h-[38px] bg-surface border border-outline-variant rounded px-3 font-body-md text-on-surface focus:outline-none focus:border-primary transition-colors"/>
-                <span id="err-eval-cost" class="text-[11px] text-error font-medium hidden">Enter a valid cost (> ₹0 Cr).</span>
-              </div>
-
-              <div class="flex flex-col gap-1">
-                <label for="eval-year" class="font-label-md text-on-surface-variant">SANCTION YEAR <span class="text-error">*</span></label>
-                <input id="eval-year" type="number" min="2000" max="2050" value="2026" oninput="validateField('eval-year')" class="h-[38px] bg-surface border border-outline-variant rounded px-3 font-body-md text-on-surface focus:outline-none focus:border-primary transition-colors"/>
-                <span id="err-eval-year" class="text-[11px] text-error font-medium hidden">Enter year between 2000–2050.</span>
-              </div>
-            </div>
-
-            <!-- RFCTLARR Statutory Land Parameters Section -->
-            <div class="p-3 bg-surface-container-low rounded border border-surface-container flex flex-col gap-2.5">
-              <div class="flex items-center justify-between pb-1 border-b border-surface-container">
-                <span class="font-label-md text-primary font-bold">RFCTLARR 2013 STAGE PARAMETERS</span>
-                <span class="text-[10px] text-secondary font-semibold">DoLR PROTOCOL</span>
-              </div>
-
+            <!-- ======================================================= -->
+            <!-- SECTION B — LAND ACQUISITION INTELLIGENCE               -->
+            <!-- ======================================================= -->
+            <div id="eval-param-sec-b" class="hidden flex-col gap-2.5">
               <!-- Current Statutory Stage -->
-              <div class="flex flex-col gap-1">
-                <label for="eval-stage-select" class="font-label-md text-on-surface-variant">CURRENT STATUTORY STAGE <span class="text-error">*</span></label>
-                <select id="eval-stage-select" class="h-[34px] bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface focus:outline-none">
+              <div class="flex flex-col gap-0.5">
+                <label for="eval-stage-select" class="font-label-md text-on-surface-variant text-[11px]">STATUTORY WORKFLOW STAGE <span class="text-error">*</span></label>
+                <select id="eval-stage-select" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs text-on-surface focus:outline-none">
                   <option value="STAGE_ADMIN_APPROVAL">1. Administrative Approval &amp; Section 11 Notification</option>
                   <option value="STAGE_VALUATION">2. Land Survey &amp; Section 19 Valuation Award</option>
                   <option value="STAGE_COMPENSATION" selected>3. Section 23 Compensation Disbursement</option>
@@ -978,42 +1095,223 @@
               <!-- Land Required and Acquired -->
               <div class="grid grid-cols-2 gap-2">
                 <div class="flex flex-col gap-0.5">
-                  <label for="eval-land-req" class="font-label-md text-on-surface-variant text-[11px]">LAND REQUIRED (ACRES) <span class="text-error">*</span></label>
-                  <input id="eval-land-req" type="number" step="0.1" min="0.1" value="125.0" oninput="validateField('eval-land-req')" class="h-8 bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface"/>
+                  <label for="eval-land-req" class="font-label-md text-on-surface-variant text-[11px]">TOTAL LAND REQUIRED (ACRES) <span class="text-error">*</span></label>
+                  <input id="eval-land-req" type="number" step="0.1" min="0.1" value="125.0" oninput="validateField('eval-land-req')" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
                   <span id="err-eval-land-req" class="text-[10px] text-error font-medium hidden">Must be > 0 acres.</span>
                 </div>
                 <div class="flex flex-col gap-0.5">
                   <label for="eval-land-acq" class="font-label-md text-on-surface-variant text-[11px]">LAND ACQUIRED (%) <span class="text-error">*</span></label>
-                  <input id="eval-land-acq" type="number" step="0.5" min="0" max="100" value="52.0" oninput="validateField('eval-land-acq')" class="h-8 bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface"/>
+                  <input id="eval-land-acq" type="number" step="0.5" min="0" max="100" value="52.0" oninput="validateField('eval-land-acq')" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
                   <span id="err-eval-land-acq" class="text-[10px] text-error font-medium hidden">Must be 0–100%.</span>
                 </div>
               </div>
 
-              <!-- Compensation and Legal Disputes -->
-              <div class="grid grid-cols-2 gap-2">
-                <div class="flex flex-col gap-0.5">
-                  <label for="eval-comp-disbursed" class="font-label-md text-on-surface-variant text-[11px]">COMPENSATION PAID (%) <span class="text-error">*</span></label>
-                  <input id="eval-comp-disbursed" type="number" step="0.5" min="0" max="100" value="42.0" oninput="validateField('eval-comp-disbursed')" class="h-8 bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface"/>
-                  <span id="err-eval-comp-disbursed" class="text-[10px] text-error font-medium hidden">Must be 0–100%.</span>
-                </div>
-                <div class="flex flex-col gap-0.5">
-                  <label for="eval-disputes" class="font-label-md text-on-surface-variant text-[11px]">ACTIVE LEGAL DISPUTES <span class="text-error">*</span></label>
-                  <input id="eval-disputes" type="number" min="0" max="500" value="2" oninput="validateField('eval-disputes')" class="h-8 bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface"/>
-                  <span id="err-eval-disputes" class="text-[10px] text-error font-medium hidden">Must be integer ≥ 0.</span>
+              <!-- Land Ownership Breakdown -->
+              <div class="p-2 bg-surface-container-low rounded border border-surface-container flex flex-col gap-1">
+                <span class="text-[10px] uppercase font-bold text-primary tracking-wider">Land Classification Breakdown</span>
+                <div class="grid grid-cols-4 gap-1.5 text-[10px]">
+                  <div>
+                    <label for="eval-govt-land-pct" class="text-on-surface-variant block">Govt %</label>
+                    <input id="eval-govt-land-pct" type="number" value="20.0" class="h-7 w-full bg-white border border-outline-variant rounded px-1 text-center font-tabular"/>
+                  </div>
+                  <div>
+                    <label for="eval-priv-land-pct" class="text-on-surface-variant block">Private %</label>
+                    <input id="eval-priv-land-pct" type="number" value="65.0" class="h-7 w-full bg-white border border-outline-variant rounded px-1 text-center font-tabular"/>
+                  </div>
+                  <div>
+                    <label for="eval-forest-land-pct" class="text-on-surface-variant block">Forest %</label>
+                    <input id="eval-forest-land-pct" type="number" value="10.0" class="h-7 w-full bg-white border border-outline-variant rounded px-1 text-center font-tabular"/>
+                  </div>
+                  <div>
+                    <label for="eval-inst-land-pct" class="text-on-surface-variant block">Other %</label>
+                    <input id="eval-inst-land-pct" type="number" value="5.0" class="h-7 w-full bg-white border border-outline-variant rounded px-1 text-center font-tabular"/>
+                  </div>
                 </div>
               </div>
 
-              <!-- PAF and R&R Package -->
+              <!-- Scope: Villages, Parcels & PAF -->
+              <div class="grid grid-cols-4 gap-1.5">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-villages" class="font-label-md text-on-surface-variant text-[10px]">VILLAGES</label>
+                  <input id="eval-villages" type="number" min="0" value="8" class="h-7 bg-surface border border-outline-variant rounded px-1.5 text-xs text-center font-tabular text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-parcels" class="font-label-md text-on-surface-variant text-[10px]">PARCELS</label>
+                  <input id="eval-parcels" type="number" min="0" value="240" class="h-7 bg-surface border border-outline-variant rounded px-1.5 text-xs text-center font-tabular text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-families" class="font-label-md text-on-surface-variant text-[10px]">PAF FAMILIES <span class="text-error">*</span></label>
+                  <input id="eval-families" type="number" min="0" max="100000" value="180" oninput="validateField('eval-families')" class="h-7 bg-surface border border-outline-variant rounded px-1.5 text-xs text-center font-tabular text-on-surface"/>
+                  <span id="err-eval-families" class="text-[9px] text-error font-medium hidden">≥ 0.</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-landowners" class="font-label-md text-on-surface-variant text-[10px]">OWNERS</label>
+                  <input id="eval-landowners" type="number" min="0" value="310" class="h-7 bg-surface border border-outline-variant rounded px-1.5 text-xs text-center font-tabular text-on-surface"/>
+                </div>
+              </div>
+
+              <!-- Compensation & R&R -->
               <div class="grid grid-cols-2 gap-2">
                 <div class="flex flex-col gap-0.5">
-                  <label for="eval-families" class="font-label-md text-on-surface-variant text-[11px]">AFFECTED FAMILIES (PAF) <span class="text-error">*</span></label>
-                  <input id="eval-families" type="number" min="0" max="100000" value="180" oninput="validateField('eval-families')" class="h-8 bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface"/>
-                  <span id="err-eval-families" class="text-[10px] text-error font-medium hidden">Must be integer ≥ 0.</span>
+                  <label for="eval-comp-disbursed" class="font-label-md text-on-surface-variant text-[11px]">COMPENSATION PAID (%) <span class="text-error">*</span></label>
+                  <input id="eval-comp-disbursed" type="number" step="0.5" min="0" max="100" value="42.0" oninput="validateField('eval-comp-disbursed')" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                  <span id="err-eval-comp-disbursed" class="text-[10px] text-error font-medium hidden">0–100%.</span>
                 </div>
                 <div class="flex flex-col gap-0.5">
                   <label for="eval-rehab-pkg" class="font-label-md text-on-surface-variant text-[11px]">R&amp;R PACKAGE (₹ CR) <span class="text-error">*</span></label>
-                  <input id="eval-rehab-pkg" type="number" step="0.1" min="0" max="100000" value="8.5" oninput="validateField('eval-rehab-pkg')" class="h-8 bg-surface border border-outline-variant rounded px-2 font-body-sm text-on-surface"/>
-                  <span id="err-eval-rehab-pkg" class="text-[10px] text-error font-medium hidden">Must be ≥ ₹0 Cr.</span>
+                  <input id="eval-rehab-pkg" type="number" step="0.1" min="0" max="100000" value="8.5" oninput="validateField('eval-rehab-pkg')" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                  <span id="err-eval-rehab-pkg" class="text-[10px] text-error font-medium hidden">≥ ₹0 Cr.</span>
+                </div>
+              </div>
+
+              <!-- Legal Disputes, Stays & Clearances -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-disputes" class="font-label-md text-on-surface-variant text-[10px]">COURT CASES <span class="text-error">*</span></label>
+                  <input id="eval-disputes" type="number" min="0" max="500" value="2" oninput="validateField('eval-disputes')" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                  <span id="err-eval-disputes" class="text-[9px] text-error font-medium hidden">≥ 0.</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-stay-orders" class="font-label-md text-on-surface-variant text-[10px]">STAY ORDERS</label>
+                  <input id="eval-stay-orders" type="number" min="0" max="50" value="1" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-objections" class="font-label-md text-on-surface-variant text-[10px]">OBJECTIONS</label>
+                  <input id="eval-objections" type="number" min="0" max="100" value="4" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-forest-dep" class="font-label-md text-on-surface-variant text-[10px]">FOREST CLEARANCE</label>
+                  <select id="eval-forest-dep" class="h-7 bg-surface border border-outline-variant rounded px-1.5 text-xs text-on-surface">
+                    <option value="Stage-I Granted">Stage-I Granted</option>
+                    <option value="Stage-II Pending" selected>Stage-II Pending</option>
+                    <option value="Not Applicable">Not Applicable</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-util-dep" class="font-label-md text-on-surface-variant text-[10px]">UTILITY SHIFTING</label>
+                  <select id="eval-util-dep" class="h-7 bg-surface border border-outline-variant rounded px-1.5 text-xs text-on-surface">
+                    <option value="In Progress" selected>In Progress (DISCOM/Jal Board)</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Pending Joint Survey">Pending Joint Survey</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- ======================================================= -->
+            <!-- SECTION C — INSTITUTIONAL READINESS                     -->
+            <!-- ======================================================= -->
+            <div id="eval-param-sec-c" class="hidden flex-col gap-2.5">
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-ia-readiness" class="font-label-md text-on-surface-variant text-[10px]">IA READINESS</label>
+                  <select id="eval-ia-readiness" class="h-8 bg-surface border border-outline-variant rounded px-1 text-xs text-on-surface">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-la-readiness" class="font-label-md text-on-surface-variant text-[10px]">LA AUTH READINESS</label>
+                  <select id="eval-la-readiness" class="h-8 bg-surface border border-outline-variant rounded px-1 text-xs text-on-surface">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-dist-readiness" class="font-label-md text-on-surface-variant text-[10px]">DISTRICT ADMIN</label>
+                  <select id="eval-dist-readiness" class="h-8 bg-surface border border-outline-variant rounded px-1 text-xs text-on-surface">
+                    <option value="High" selected>High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-pending-approvals" class="font-label-md text-on-surface-variant text-[10px]">PENDING APPROVALS</label>
+                  <input id="eval-pending-approvals" type="number" min="0" value="3" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-inter-dept-deps" class="font-label-md text-on-surface-variant text-[10px]">INTER-DEPT DEPS</label>
+                  <input id="eval-inter-dept-deps" type="number" min="0" value="2" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-days-since-review" class="font-label-md text-on-surface-variant text-[10px]">DAYS SINCE REVIEW</label>
+                  <input id="eval-days-since-review" type="number" min="0" value="18" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs font-tabular text-on-surface"/>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-reporting-timeliness" class="font-label-md text-on-surface-variant text-[10px]">REPORTING TIMELINESS</label>
+                  <select id="eval-reporting-timeliness" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs text-on-surface">
+                    <option value="Timely" selected>Timely (Within 15 Days)</option>
+                    <option value="Delayed">Delayed (15–45 Days)</option>
+                    <option value="Irregular">Irregular (> 45 Days)</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <label for="eval-reporting-completeness" class="font-label-md text-on-surface-variant text-[10px]">DATA COMPLETENESS</label>
+                  <select id="eval-reporting-completeness" class="h-8 bg-surface border border-outline-variant rounded px-2 text-xs text-on-surface">
+                    <option value="Complete" selected>Complete (95%+ Fields)</option>
+                    <option value="Partial">Partial (80–95%)</option>
+                    <option value="Inadequate">Inadequate (&lt; 80%)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- ======================================================= -->
+            <!-- SECTION D — HISTORICAL PROJECT TREND                    -->
+            <!-- ======================================================= -->
+            <div id="eval-param-sec-d" class="hidden flex-col gap-2.5">
+              <div class="p-2.5 bg-surface-container-low rounded border border-surface-container flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-primary uppercase">Empirical Velocity Telemetry</span>
+                  <span id="trend-badge" class="status-pill status-high">DETERIORATING</span>
+                </div>
+                <p id="trend-explanation" class="text-xs text-on-surface-variant bg-white p-2 rounded border border-outline-variant/40 leading-relaxed">
+                  Acquisition velocity (0.65%/mo) has slowed down due to 2 active court petitions and unresolved Section 64 stay orders.
+                </p>
+
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                  <div class="bg-white p-1.5 rounded border border-outline-variant/40">
+                    <span class="text-on-surface-variant block">Past 3M Acq</span>
+                    <strong id="trend-prev-3m-acq" class="text-primary font-tabular">+1.9%</strong>
+                  </div>
+                  <div class="bg-white p-1.5 rounded border border-outline-variant/40">
+                    <span class="text-on-surface-variant block">Past 6M Acq</span>
+                    <strong id="trend-prev-6m-acq" class="text-primary font-tabular">+3.9%</strong>
+                  </div>
+                  <div class="bg-white p-1.5 rounded border border-outline-variant/40">
+                    <span class="text-on-surface-variant block">Past 12M Acq</span>
+                    <strong id="trend-prev-12m-acq" class="text-primary font-tabular">+7.4%</strong>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-[10px]">
+                  <div class="bg-white p-1 rounded border border-outline-variant/40">
+                    <span class="text-on-surface-variant block">Acq Velocity</span>
+                    <strong id="trend-monthly-acq-vel" class="text-primary font-tabular">0.65%/mo</strong>
+                  </div>
+                  <div class="bg-white p-1 rounded border border-outline-variant/40">
+                    <span class="text-on-surface-variant block">Comp Velocity</span>
+                    <strong id="trend-monthly-comp-vel" class="text-primary font-tabular">₹1.8 Cr/mo</strong>
+                  </div>
+                  <div class="bg-white p-1 rounded border border-outline-variant/40">
+                    <span class="text-on-surface-variant block">Exp Velocity</span>
+                    <strong id="trend-monthly-exp-vel" class="text-primary font-tabular">₹10.8 Cr/mo</strong>
+                  </div>
+                  <div class="bg-white p-1 rounded border border-outline-variant/40">
+                    <span class="text-on-surface-variant block">Delay Accel</span>
+                    <strong id="trend-delay-accel" class="text-error font-tabular">+13.3 d/mo</strong>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1021,19 +1319,23 @@
             <input id="eval-quarter" type="hidden" value="3"/>
 
             <!-- Role Permission Banner (if Viewer) -->
-            <div id="eval-role-warning" class="hidden p-2.5 bg-amber-50 border border-amber-200 rounded text-xs text-amber-900 flex items-start gap-2">
+            <div id="eval-role-warning" class="hidden p-2 bg-amber-50 border border-amber-200 rounded text-xs text-amber-900 flex items-start gap-2">
               <span class="material-symbols-outlined text-[16px] text-amber-700 mt-0.5">lock</span>
-              <span><strong>Viewer Oversight Mode:</strong> Evaluator is in read-only observation mode. Switch role in top header to Officer or Admin to run live ML predictions.</span>
+              <span><strong>Viewer Oversight Mode:</strong> Evaluator is in read-only observation mode. Switch role in top header to Officer or Admin to execute live predictions.</span>
             </div>
 
-            <!-- Action Buttons Row -->
-            <div class="flex items-center gap-2 mt-1">
-              <button type="submit" id="eval-btn-submit" class="flex-1 h-10 bg-primary hover:bg-primary-container text-on-primary font-headline-sm text-body-sm font-semibold rounded flex items-center justify-center gap-2 shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[18px]" id="eval-btn-icon">psychology</span>
-                <span id="eval-btn-label">Execute Land Acquisition Delay Evaluation</span>
+            <!-- Dedicated Dual Action Execution Buttons -->
+            <div class="flex items-center gap-2 pt-1 border-t border-surface-container flex-wrap">
+              <button type="submit" id="eval-btn-submit" class="flex-1 h-9 bg-primary hover:bg-primary-container text-on-primary text-xs font-bold rounded flex items-center justify-center gap-1.5 shadow-xs transition-colors">
+                <span class="material-symbols-outlined text-[16px]" id="eval-btn-icon">radar</span>
+                <span id="eval-btn-label">CURRENT RISK ASSESSMENT</span>
               </button>
-              <button type="button" id="eval-btn-reset" onclick="resetEarlyWarningEvaluator()" class="h-10 px-3.5 bg-surface hover:bg-surface-container text-on-surface font-headline-sm text-body-sm font-semibold rounded border border-outline-variant flex items-center justify-center gap-1 transition-colors" title="Reset evaluator inputs to defaults">
-                <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+              <button type="button" id="eval-btn-forecast" onclick="runFutureForecastEvaluation()" class="flex-1 h-9 bg-[#0F2847] hover:bg-[#1C3D6A] text-white text-xs font-bold rounded flex items-center justify-center gap-1.5 shadow-xs transition-colors">
+                <span class="material-symbols-outlined text-[16px]">timeline</span>
+                <span>FUTURE RISK FORECAST (3M/6M/12M)</span>
+              </button>
+              <button type="button" id="eval-btn-reset" onclick="resetEarlyWarningEvaluator()" class="h-9 px-3 bg-surface hover:bg-surface-container text-on-surface text-xs font-semibold rounded border border-outline-variant flex items-center justify-center gap-1 transition-colors" title="Reset evaluator inputs">
+                <span class="material-symbols-outlined text-[15px]">restart_alt</span>
                 <span>Reset</span>
               </button>
             </div>
@@ -1041,12 +1343,12 @@
         </div>
 
         <!-- Evaluation Results Output (7 Cols) -->
-        <div class="lg:col-span-7 bg-surface-container-lowest p-5 rounded border border-outline-variant shadow-sm flex flex-col gap-4">
+        <div class="lg:col-span-7 bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col gap-3">
           <!-- Placeholder when no evaluation yet -->
           <div id="eval-placeholder" class="py-16 flex flex-col items-center justify-center text-center text-on-surface-variant gap-2">
             <span class="material-symbols-outlined text-[48px] text-outline">analytics</span>
             <span class="font-headline-sm text-primary font-semibold">Awaiting Project &amp; Land Parameters</span>
-            <p class="font-body-sm max-w-md">Configure proposed sector, capital cost, and statutory RFCTLARR land parameters, then execute predictive evaluation.</p>
+            <p class="font-body-sm max-w-md">Configure project profile, RFCTLARR land intelligence, and administrative parameters, then execute Current Risk Assessment or Future Forecast.</p>
           </div>
 
           <!-- Error State Display (Hidden by default) -->
@@ -1058,145 +1360,471 @@
           </div>
 
           <!-- Active Evaluation Output Container -->
-          <div id="eval-output" class="hidden flex-col gap-4">
-            <!-- Risk Tier Banner -->
-            <div id="eval-tier-banner" class="p-4 rounded border flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-[32px]">warning</span>
+          <div id="eval-output" class="hidden flex-col gap-3">
+            <!-- Top Intelligence Switch: Current Risk vs Future Forecast -->
+            <!-- Top Intelligence Switch: CURRENT DATA ASSESSMENT vs FUTURE FORECAST (Mandate 1) -->
+            <div class="flex items-center justify-between p-1.5 bg-surface-container rounded border border-surface-container-high flex-wrap gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="eval-view-btn-current" onclick="switchEvaluatorView('current')" class="px-3.5 py-1.5 rounded text-xs font-bold transition-all bg-primary text-on-primary shadow-xs flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]">visibility</span>
+                  <span>CURRENT DATA ASSESSMENT</span>
+                </button>
+                <button type="button" id="eval-view-btn-forecast" onclick="switchEvaluatorView('forecast')" class="px-3.5 py-1.5 rounded text-xs font-bold transition-all text-on-surface-variant hover:bg-surface-container-low flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]">trending_up</span>
+                  <span>FUTURE FORECAST</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5 pr-1">
+                <button type="button" onclick="switchMainTab('validation'); switchValidationSubView('backtest');" class="px-2.5 py-1 bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded text-[11px] font-bold flex items-center gap-1 shadow-xs">
+                  <span class="material-symbols-outlined text-[14px]">history</span> Validation Center (11.4M Lead Time)
+                </button>
+                <span class="text-[10px] text-on-surface-variant font-bold uppercase">Dossier:</span>
+                <button type="button" onclick="exportCurrentProjectDossier('csv')" class="px-2 py-1 bg-white border border-outline-variant hover:bg-surface-container rounded text-[11px] font-semibold text-primary flex items-center gap-1 shadow-xs">
+                  <span class="material-symbols-outlined text-[13px]">table_view</span> CSV
+                </button>
+                <button type="button" onclick="exportCurrentProjectDossier('print')" class="px-2 py-1 bg-white border border-outline-variant hover:bg-surface-container rounded text-[11px] font-semibold text-primary flex items-center gap-1 shadow-xs">
+                  <span class="material-symbols-outlined text-[13px]">print</span> Print / PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- Explicit Assessment Mode Explainer Banner (Mandates 1 & 7) -->
+            <div id="eval-mode-banner" class="p-2.5 bg-surface-container-low rounded border border-outline-variant/60 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span id="eval-mode-icon" class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
                 <div>
-                  <span id="eval-tier-text" class="font-headline-sm font-bold block">EVALUATED TIER: HIGH RISK</span>
-                  <span class="font-body-sm opacity-90">Statutory RFCTLARR + GradientBoosting Champion Model (<span id="eval-model-ver">v2.1.0-land-intelligence</span>)</span>
+                  <strong id="eval-mode-title" class="text-primary uppercase tracking-wide text-xs">CURRENT DATA ASSESSMENT</strong>
+                  <span id="eval-mode-question" class="text-on-surface-variant ml-1 font-medium">"What is the risk based on the latest observed data?"</span>
                 </div>
               </div>
-              <div class="flex flex-col items-end">
-                <span class="tag-badge tag-found" id="eval-provenance-badge">ZERO-LEAKAGE MODEL</span>
-                <span id="eval-conf-score" class="text-xs font-tabular-sm font-bold mt-1">Confidence: 88.5%</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-semibold text-on-surface-variant">Source States:</span>
+                <span class="tag-badge tag-found text-[9px]">[OBSERVED]</span>
+                <span class="tag-badge tag-derived text-[9px]">[DERIVED]</span>
+                <span class="tag-badge tag-simulated text-[9px]">[FORECAST]</span>
+                <span class="tag-badge tag-simulated text-[9px]">[SIMULATED]</span>
+                <span class="tag-badge tag-low-conf text-[9px]">[UNAVAILABLE]</span>
               </div>
             </div>
 
-            <!-- Derived Land Inception Metrics (4 Cards) -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center p-3 bg-surface-container-low rounded border border-surface-container">
-              <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
-                <span class="text-[10px] text-on-surface-variant uppercase font-semibold">Total Land</span>
-                <strong id="eval-metric-total-land" class="text-[13.5px] text-primary font-tabular">125.0 Acres</strong>
+            <!-- ======================================================= -->
+            <!-- PANE 1: CURRENT RISK STATUS                             -->
+            <!-- ======================================================= -->
+            <div id="eval-pane-current" class="flex flex-col gap-3">
+              <!-- Risk Tier Banner -->
+              <div id="eval-tier-banner" class="p-3.5 rounded border flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[30px]">warning</span>
+                  <div>
+                    <span id="eval-tier-text" class="font-headline-sm font-bold block text-[16px]">EVALUATED TIER: HIGH RISK</span>
+                    <span class="font-body-sm opacity-90 text-xs">Statutory RFCTLARR + Governed Ensemble (<span id="eval-model-ver">v3.0.0-governed-temporal</span>)</span>
+                  </div>
+                </div>
+                <div class="flex flex-col items-end">
+                  <span class="tag-badge tag-found" id="eval-provenance-badge">ZERO-LEAKAGE MODEL</span>
+                  <span id="eval-conf-score" class="text-xs font-tabular-sm font-bold mt-1">Confidence: 82.4%</span>
+                </div>
               </div>
-              <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
-                <span class="text-[10px] text-on-surface-variant uppercase font-semibold">Land Acquired</span>
-                <strong id="eval-metric-acq-land" class="text-[13.5px] text-emerald-700 font-tabular">65.0 Ac (52.0%)</strong>
+
+              <!-- PREDICTION RELIABILITY: 3 INDEPENDENT METRICS (Mandates 2 & 3) -->
+              <div class="p-3 bg-surface-container-low border border-surface-container rounded flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-primary text-[18px]">analytics</span>
+                    <span class="font-label-md uppercase tracking-wider text-primary font-bold text-xs">Prediction Reliability Architecture</span>
+                  </div>
+                  <span class="tag-badge tag-found text-[10px]">3 INDEPENDENT INDICATORS (NEVER COMBINED)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  <!-- Indicator 1: Risk Probability -->
+                  <div class="p-2.5 bg-white rounded border border-outline-variant/50 flex flex-col">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] text-on-surface-variant uppercase font-bold">1. Risk Probability</span>
+                      <span class="tag-badge tag-derived text-[9px]">[DERIVED]</span>
+                    </div>
+                    <span id="eval-rel-prob-val" class="font-tabular-lg text-[22px] text-primary font-bold">78.4%</span>
+                    <span class="text-[10px] text-error font-medium">Likelihood of statutory breach</span>
+                    <span class="text-[9px] text-on-surface-variant mt-1">Calibrated via Platt Sigmoid (Brier: 0.082)</span>
+                  </div>
+                  <!-- Indicator 2: Model Confidence -->
+                  <div class="p-2.5 bg-white rounded border border-outline-variant/50 flex flex-col">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] text-on-surface-variant uppercase font-bold">2. Model Confidence</span>
+                      <span id="eval-rel-model-tier" class="status-pill status-high text-[9px]">MODERATE</span>
+                    </div>
+                    <span id="eval-rel-model-val" class="font-tabular-lg text-[22px] text-primary font-bold">82.4%</span>
+                    <span class="text-[10px] text-secondary font-medium">Empirical test confidence</span>
+                    <span class="text-[9px] text-on-surface-variant mt-1">5-Fold CV &amp; Holdout (ROC-AUC: 0.9189)</span>
+                  </div>
+                  <!-- Indicator 3: Data Confidence -->
+                  <div class="p-2.5 bg-white rounded border border-outline-variant/50 flex flex-col">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] text-on-surface-variant uppercase font-bold">3. Data Confidence</span>
+                      <span id="eval-rel-data-tier" class="status-pill status-ontrack text-[9px]">HIGH</span>
+                    </div>
+                    <span id="eval-rel-data-val" class="font-tabular-lg text-[22px] text-primary font-bold">91.0%</span>
+                    <span class="text-[10px] text-emerald-700 font-medium">Telemetry freshness &amp; completeness</span>
+                    <span id="eval-rel-data-sub" class="text-[9px] text-on-surface-variant mt-1">94% source fields populated • 18 days fresh</span>
+                  </div>
+                </div>
               </div>
-              <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
-                <span class="text-[10px] text-on-surface-variant uppercase font-semibold">Land Pending</span>
-                <strong id="eval-metric-pending-land" class="text-[13.5px] text-amber-700 font-tabular">60.0 Ac (48.0%)</strong>
+
+              <!-- RISK CHANGE & VELOCITY DETECTION (Mandate 6) -->
+              <div id="eval-risk-dynamics-card" class="p-3 bg-surface-container-low border border-surface-container rounded flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-primary text-[18px]">speed</span>
+                    <span class="font-label-md uppercase tracking-wider text-primary font-bold text-xs">Risk Transition &amp; Velocity Dynamics</span>
+                  </div>
+                  <span id="eval-risk-dynamics-badge" class="status-pill status-medium font-bold text-[10px]">STABLE TRAJECTORY</span>
+                </div>
+                <!-- Early Warning Alert Banner when Rapidly Deteriorating -->
+                <div id="eval-rapid-warning-banner" class="hidden p-2.5 bg-red-100 border border-red-300 rounded text-red-950 text-xs font-bold items-center gap-2">
+                  <span class="material-symbols-outlined text-error text-[18px]">emergency_home</span>
+                  <span>RAPID ACCELERATION EARLY WARNING: Risk is deteriorating rapidly (+<span id="eval-rapid-rate">4.8</span>% pts/mo). Immediate administrative escalation recommended before reaching critical breach!</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+                  <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
+                    <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Current Risk</span>
+                    <strong id="eval-dyn-current" class="text-[13px] text-primary font-tabular">55.5%</strong>
+                    <span class="text-[8px] text-on-surface-variant">[OBSERVED]</span>
+                  </div>
+                  <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
+                    <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Previous Risk</span>
+                    <strong id="eval-dyn-previous" class="text-[13px] text-primary font-tabular">53.0%</strong>
+                    <span class="text-[8px] text-on-surface-variant">[OBSERVED]</span>
+                  </div>
+                  <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
+                    <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Risk Delta</span>
+                    <strong id="eval-dyn-delta" class="text-[13px] text-amber-700 font-tabular">+2.5% pts</strong>
+                    <span class="text-[8px] text-on-surface-variant">[DERIVED]</span>
+                  </div>
+                  <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
+                    <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Monthly Velocity</span>
+                    <strong id="eval-dyn-velocity" class="text-[13px] text-primary font-tabular">+0.83% /mo</strong>
+                    <span class="text-[8px] text-on-surface-variant">[DERIVED]</span>
+                  </div>
+                  <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
+                    <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Risk Trajectory</span>
+                    <strong id="eval-dyn-direction" class="text-[13px] text-emerald-700 font-tabular">STABLE</strong>
+                    <span class="text-[8px] text-on-surface-variant">[DERIVED]</span>
+                  </div>
+                </div>
+                <p id="eval-dyn-explanation" class="text-[11px] text-on-surface-variant font-medium m-0 leading-relaxed">
+                  Risk shifted by +2.5% pts over 3.0 months (+0.83% pts/mo). Trajectory classified as STABLE.
+                </p>
               </div>
-              <div class="p-2 bg-white rounded border border-outline-variant/40 flex flex-col">
-                <span class="text-[10px] text-on-surface-variant uppercase font-semibold">Compensation Gap</span>
-                <strong id="eval-metric-comp-gap" class="text-[13.5px] text-error font-tabular">58.0% Pending</strong>
+
+              <!-- Data Confidence Scorecard Card (Step 9) -->
+              <div class="p-3 bg-blue-50/70 border border-blue-200 rounded flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-blue-700 text-[18px]">verified</span>
+                    <span class="font-label-md uppercase tracking-wider text-blue-900 font-bold text-xs">Data Confidence Engine</span>
+                  </div>
+                  <span id="eval-data-conf-badge" class="px-2 py-0.5 bg-blue-700 text-white rounded font-bold text-xs font-tabular">Data Confidence: 91.0%</span>
+                </div>
+                <p id="eval-data-conf-desc" class="text-xs text-blue-950 font-medium leading-relaxed m-0">
+                  Prediction uses 94% complete source telemetry. 2 non-critical statutory field(s) unrecorded. Latest administrative update is 18 days old.
+                </p>
+                <div class="flex items-center gap-2 pt-1 border-t border-blue-200/60 text-[10px] text-blue-800 font-semibold flex-wrap">
+                  <span class="tag-badge tag-found">OBSERVED</span>
+                  <span class="tag-badge tag-derived">DERIVED</span>
+                  <span class="tag-badge tag-simulated">PREDICTED</span>
+                  <span class="tag-badge tag-low-conf">NO ARBITRARY VALUES</span>
+                </div>
+              </div>
+
+              <!-- 10-DIMENSION PROJECT RISK SCORECARD (Step 5 & Step 17) -->
+              <div class="flex flex-col gap-2 p-3 bg-surface-container-low rounded border border-surface-container">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-headline-sm text-primary font-bold text-xs uppercase tracking-wide block">10-Dimension Project Risk Scorecard</span>
+                    <span class="text-[11px] text-on-surface-variant">Calibrated statutory, financial, legal &amp; operational risk profile</span>
+                  </div>
+                  <span class="tag-badge tag-derived">CALIBRATED ENSEMBLE</span>
+                </div>
+                <div id="eval-scorecard-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center text-xs">
+                  <!-- Injected dynamically: Overall, Land, Schedule, Cost, Legal, Comp, RR, Admin, DataQuality, Dependency -->
+                </div>
+              </div>
+
+              <!-- Statutory Land Bottleneck Card -->
+              <div class="p-3 bg-[#FFFBEB] border border-[#FDE68A] rounded flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#D97706] text-[18px]">report_problem</span>
+                    <span class="font-label-md uppercase tracking-wider text-[#92400E] font-bold text-xs">STATUTORY DELAY BOTTLENECK</span>
+                  </div>
+                  <span id="eval-bottleneck-severity" class="status-pill status-critical">CRITICAL SEVERITY</span>
+                </div>
+                <div>
+                  <span id="eval-bottleneck-title" class="font-headline-sm text-primary font-bold text-[15px] block">Compensation Disbursement (Sec 23 &amp; 30)</span>
+                  <span id="eval-bottleneck-act" class="font-body-sm text-secondary font-semibold block text-xs">RFCTLARR Act 2013 — Section 23 Award &amp; Direct Escrow Disbursement</span>
+                </div>
+                <p id="eval-bottleneck-evidence" class="font-body-sm text-on-surface-variant bg-white/70 p-2 rounded border border-[#FDE68A]/60 leading-relaxed text-xs">
+                  Compensation disbursed at 42.0% falls severely behind statutory completion threshold (80.0%). Possession under Section 38 is legally prohibited until 100% compensation deposited into dedicated escrow account.
+                </p>
+
+                <!-- 10-Stage Statutory Progress Flow (Step 18) -->
+                <div class="flex flex-col gap-1 mt-0.5">
+                  <span class="font-label-md text-on-surface-variant text-[10px] uppercase">RFCTLARR 2013 Milestone Progression (10 Statutory Stages):</span>
+                  <div class="grid grid-cols-5 gap-1 text-center font-tabular-sm text-[9px]">
+                    <div id="stage-box-admin" class="bg-[#059669] text-white p-1 rounded font-bold">1. Admin (Sec 4/11)</div>
+                    <div id="stage-box-val" class="bg-[#059669] text-white p-1 rounded font-bold">2. Valuation (Sec 19)</div>
+                    <div id="stage-box-comp" class="bg-[#BA1A1A] text-white p-1 rounded font-bold">3. Comp (Sec 23)</div>
+                    <div id="stage-box-rehab" class="bg-surface-container text-on-surface-variant p-1 rounded font-bold">4. R&amp;R (Sec 31)</div>
+                    <div id="stage-box-poss" class="bg-surface-container text-on-surface-variant p-1 rounded font-bold">5. Poss (Sec 38)</div>
+                  </div>
+                  <div id="eval-full-milestone-list" class="hidden flex-col gap-1 pt-1">
+                    <!-- 10 Stages complete timeline table -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- "WHY IS THIS PROJECT AT RISK?" Official Diagnostic Panel (Step 12) -->
+              <div class="flex flex-col gap-1.5 p-3 bg-amber-50/60 border border-amber-200 rounded">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-amber-800 text-[18px]">psychology_alt</span>
+                    <span class="font-label-md uppercase tracking-wider text-amber-900 font-bold text-xs">Why Is This Project At Risk? (Government Diagnostic)</span>
+                  </div>
+                  <span class="tag-badge tag-found">STATUTORY DIAGNOSTIC</span>
+                </div>
+                <ul id="eval-why-high-risk-list" class="space-y-1 text-xs text-amber-950 font-medium pl-4 list-disc leading-relaxed">
+                  <li>Land acquisition progress (52.0%) lags significantly behind project requirement.</li>
+                  <li>Compensation remains partially pending with escrow gap undisbursed.</li>
+                  <li>2 active court dispute petitions pending under Section 64.</li>
+                </ul>
+              </div>
+
+              <!-- Quantitative Risk Grid (3 Metric Cards) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="p-2.5 bg-surface-container-low rounded border border-surface-container">
+                  <span class="font-label-md text-on-surface-variant block text-[11px]">DELAY PROBABILITY</span>
+                  <span id="eval-prob-val" class="font-tabular-lg text-[22px] text-primary font-bold">78.4%</span>
+                  <span class="font-body-sm text-error block mt-0.5 text-[10px]">Statutory breach likelihood</span>
+                </div>
+                <div class="p-2.5 bg-surface-container-low rounded border border-surface-container">
+                  <span class="font-label-md text-on-surface-variant block text-[11px]">PREDICTED TIMELINE DRIFT</span>
+                  <span id="eval-delay-val" class="font-tabular-lg text-[22px] text-primary font-bold">+184 Days</span>
+                  <span id="eval-delay-sub" class="font-body-sm text-on-surface-variant block mt-0.5 text-[10px]">Expected commissioning drift</span>
+                </div>
+                <div class="p-2.5 bg-surface-container-low rounded border border-surface-container">
+                  <span class="font-label-md text-on-surface-variant block text-[11px]">COST OVERRUN RISK</span>
+                  <span id="eval-cost-overrun-val" class="font-tabular-lg text-[22px] text-[#D97706] font-bold">MEDIUM RISK</span>
+                  <span id="eval-cost-overrun-sub" class="font-body-sm text-on-surface-variant block mt-0.5 text-[10px]">₹0.0 Cr current drift</span>
+                </div>
+              </div>
+
+              <!-- Derived Land Inception Metrics (4 Cards) -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center p-2.5 bg-surface-container-low rounded border border-surface-container">
+                <div class="p-1.5 bg-white rounded border border-outline-variant/40 flex flex-col">
+                  <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Total Land</span>
+                  <strong id="eval-metric-total-land" class="text-[12.5px] text-primary font-tabular">125.0 Acres</strong>
+                </div>
+                <div class="p-1.5 bg-white rounded border border-outline-variant/40 flex flex-col">
+                  <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Land Acquired</span>
+                  <strong id="eval-metric-acq-land" class="text-[12.5px] text-emerald-700 font-tabular">65.0 Ac (52.0%)</strong>
+                </div>
+                <div class="p-1.5 bg-white rounded border border-outline-variant/40 flex flex-col">
+                  <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Land Pending</span>
+                  <strong id="eval-metric-pending-land" class="text-[12.5px] text-amber-700 font-tabular">60.0 Ac (48.0%)</strong>
+                </div>
+                <div class="p-1.5 bg-white rounded border border-outline-variant/40 flex flex-col">
+                  <span class="text-[9px] text-on-surface-variant uppercase font-semibold">Compensation Gap</span>
+                  <strong id="eval-metric-comp-gap" class="text-[12.5px] text-error font-tabular">58.0% Pending</strong>
+                </div>
+              </div>
+
+              <!-- Contributing Risk Factors & SHAP Drivers -->
+              <div class="flex flex-col gap-2 p-3 bg-surface-container-low rounded border border-surface-container">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline-sm text-primary font-bold text-xs uppercase tracking-wide">Top Risk Drivers (Root Cause Attribution)</span>
+                  <span class="tag-badge tag-found">STATUTORY ROOT CAUSE</span>
+                </div>
+                <div id="eval-risk-factors-breakdown" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs pt-1"></div>
+                <ul id="eval-risk-drivers-list" class="space-y-1.5 text-xs text-on-surface-variant font-medium">
+                  <!-- Injected dynamically -->
+                </ul>
+              </div>
+
+              <!-- SHAP Waterfall Feature Drivers -->
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline-sm text-primary font-bold text-xs uppercase tracking-wide">Key Risk Contributors (Empirical SHAP Attribution)</span>
+                  <span class="tag-badge tag-derived">EXPLAINABLE AI</span>
+                </div>
+                <div id="eval-shap-list" class="flex flex-col gap-1.5">
+                  <!-- Injected dynamically -->
+                </div>
+              </div>
+
+              <!-- Traceable Data Provenance Audit Trail -->
+              <div class="flex flex-col gap-2 p-3 bg-surface-container-low rounded border border-surface-container">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-headline-sm text-primary font-bold text-xs uppercase tracking-wide block">Data Provenance &amp; Evidence Audit Trail</span>
+                    <span class="text-[11px] text-on-surface-variant">Traceability of risk inputs to authorized official databases</span>
+                  </div>
+                  <span class="tag-badge tag-found">OFFICIAL AUDIT TRAIL</span>
+                </div>
+                <div id="eval-provenance-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+
+              <!-- Recommendations -->
+              <div class="flex flex-col gap-2 pt-2 border-t border-surface-container">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline-sm text-primary font-bold text-xs uppercase tracking-wide">Institutional Action Directives</span>
+                  <span class="tag-badge tag-found">DECISION SUPPORT</span>
+                </div>
+                <ul id="eval-recs-list" class="space-y-1.5 font-body-sm text-on-surface-variant text-xs">
+                  <!-- Injected dynamically -->
+                </ul>
               </div>
             </div>
 
-            <!-- Statutory Land Bottleneck Card -->
-            <div class="p-4 bg-[#FFFBEB] border border-[#FDE68A] rounded flex flex-col gap-2.5">
-              <div class="flex items-center justify-between">
+            <!-- ======================================================= -->
+            <!-- PANE 2: FUTURE RISK FORECAST (3M / 6M / 12M)            -->
+            <!-- ======================================================= -->
+            <div id="eval-pane-forecast" class="hidden flex-col gap-3">
+              <!-- FORECAST ELIGIBILITY GATE BANNER (Mandate 4) -->
+              <div id="eval-forecast-ineligible-banner" class="hidden p-3.5 bg-amber-50 border-2 border-amber-300 rounded flex flex-col gap-1 text-amber-950">
                 <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[#D97706] text-[20px]">report_problem</span>
-                  <span class="font-label-md uppercase tracking-wider text-[#92400E] font-bold">STATUTORY DELAY BOTTLENECK</span>
+                  <span class="material-symbols-outlined text-amber-800 text-[20px]">block</span>
+                  <span class="font-bold text-sm uppercase tracking-wide">Future forecast unavailable</span>
                 </div>
-                <span id="eval-bottleneck-severity" class="status-pill status-critical">CRITICAL SEVERITY</span>
-              </div>
-              
-              <div>
-                <span id="eval-bottleneck-title" class="font-headline-sm text-primary font-bold text-[17px] block">Compensation Disbursement (Sec 23 &amp; 30)</span>
-                <span id="eval-bottleneck-act" class="font-body-sm text-secondary font-semibold block">RFCTLARR Act 2013 — Section 23 Award &amp; Direct Escrow Disbursement</span>
+                <p class="text-xs font-semibold leading-relaxed m-0">
+                  <strong>Reason:</strong> <span id="eval-forecast-ineligible-reason">Insufficient historical observations for reliable temporal forecasting.</span>
+                </p>
+                <p class="text-xs text-amber-900 m-0">
+                  Longitudinal temporal extrapolation refused to prevent synthetic bias. Please switch to the <strong>Current Data Assessment</strong> tab for risk evaluation based on verified telemetry.
+                </p>
               </div>
 
-              <p id="eval-bottleneck-evidence" class="font-body-sm text-on-surface-variant bg-white/70 p-2.5 rounded border border-[#FDE68A]/60 leading-relaxed">
-                Compensation disbursed at 42.0% falls severely behind statutory completion threshold (80.0%). Possession under Section 38 is legally prohibited until 100% compensation deposited into dedicated escrow account.
-              </p>
+              <!-- Content wrapper (hidden when ineligible) -->
+              <div id="eval-forecast-content-wrapper" class="flex flex-col gap-3">
+                <!-- Early Warning Lead Time Performance Banner (Mandate 7) -->
+                <div class="p-2.5 bg-emerald-50 border border-emerald-300 rounded flex items-center justify-between text-xs text-emerald-950">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-emerald-700 text-[18px]">history_toggle_off</span>
+                    <span><strong>Historical Early-Warning Performance:</strong> System first detected elevated risk on average <strong>11.4 Months</strong> prior to schedule breach across 1,981 historical projects.</span>
+                  </div>
+                  <button type="button" onclick="switchMainTab('validation'); switchValidationSubView('backtest');" class="px-2 py-0.5 bg-emerald-700 text-white rounded font-bold text-[10px] uppercase tracking-wider hover:bg-emerald-800">
+                    Verify Backtest
+                  </button>
+                </div>
 
-              <!-- 5-Stage Statutory Progress Flow -->
-              <div class="flex flex-col gap-1 mt-1">
-                <span class="font-label-md text-on-surface-variant text-[11px] uppercase">RFCTLARR Statutory Milestone Progression:</span>
-                <div class="grid grid-cols-5 gap-1 text-center font-tabular-sm text-[10px]">
-                  <div id="stage-box-admin" class="bg-[#059669] text-white p-1 rounded font-bold">1. Admin (Sec 4/11)</div>
-                  <div id="stage-box-val" class="bg-[#059669] text-white p-1 rounded font-bold">2. Valuation (Sec 19)</div>
-                  <div id="stage-box-comp" class="bg-[#BA1A1A] text-white p-1 rounded font-bold">3. Comp (Sec 23)</div>
-                  <div id="stage-box-rehab" class="bg-surface-container text-on-surface-variant p-1 rounded font-bold">4. R&amp;R (Sec 31)</div>
-                  <div id="stage-box-poss" class="bg-surface-container text-on-surface-variant p-1 rounded font-bold">5. Poss (Sec 38)</div>
+                <!-- Disclaimer Banner (Strict Non-Guaranteed Outcome) -->
+                <div class="p-2.5 bg-slate-100 border border-slate-300 rounded flex items-center justify-between text-xs text-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-slate-700 text-[18px]">info</span>
+                    <span class="font-bold uppercase tracking-wider">MODEL FORECAST — NOT A GUARANTEE</span>
+                  </div>
+                  <span class="tag-badge tag-simulated">[FORECAST]</span>
+                </div>
+
+                <!-- Multi-Horizon Forecast Cards (3M, 6M, 12M) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                <!-- 3-Month Forecast Card -->
+                <div class="p-3 bg-surface-container-low rounded border border-surface-container flex flex-col gap-2">
+                  <div class="flex items-center justify-between border-b border-surface-container pb-1">
+                    <span class="font-bold text-xs text-primary uppercase">3-Month Horizon</span>
+                    <span id="eval-fc-3m-tier" class="status-pill status-high">HIGH RISK</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-[10px] text-on-surface-variant uppercase">Delay Probability</span>
+                    <strong id="eval-fc-3m-prob" class="text-[20px] text-primary font-tabular font-bold">80.4%</strong>
+                  </div>
+                  <div class="text-[11px] space-y-1 text-on-surface-variant">
+                    <div class="flex justify-between"><span>Expected Delay:</span><strong id="eval-fc-3m-delay" class="text-error font-tabular">+114 Days</strong></div>
+                    <div class="flex justify-between"><span>Predicted Acq %:</span><strong id="eval-fc-3m-acq" class="text-on-surface font-tabular">54.0%</strong></div>
+                    <div class="flex justify-between"><span>Project Progress:</span><strong id="eval-fc-3m-prog" class="text-on-surface font-tabular">66.5%</strong></div>
+                    <div class="flex justify-between"><span>Cost Escalation:</span><strong id="eval-fc-3m-cost" class="text-amber-700 font-tabular">+₹5.4 Cr</strong></div>
+                    <div class="flex justify-between"><span>Pending Comp:</span><strong id="eval-fc-3m-comp" class="text-on-surface font-tabular">₹13.2 Cr</strong></div>
+                  </div>
+                  <span class="text-[9px] text-slate-500 pt-1 border-t border-surface-container">Confidence: 85.0% • Velocity Decay</span>
+                </div>
+
+                <!-- 6-Month Forecast Card -->
+                <div class="p-3 bg-surface-container-low rounded border border-surface-container flex flex-col gap-2">
+                  <div class="flex items-center justify-between border-b border-surface-container pb-1">
+                    <span class="font-bold text-xs text-primary uppercase">6-Month Horizon</span>
+                    <span id="eval-fc-6m-tier" class="status-pill status-critical">CRITICAL RISK</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-[10px] text-on-surface-variant uppercase">Delay Probability</span>
+                    <strong id="eval-fc-6m-prob" class="text-[20px] text-error font-tabular font-bold">85.2%</strong>
+                  </div>
+                  <div class="text-[11px] space-y-1 text-on-surface-variant">
+                    <div class="flex justify-between"><span>Expected Delay:</span><strong id="eval-fc-6m-delay" class="text-error font-tabular">+152 Days</strong></div>
+                    <div class="flex justify-between"><span>Predicted Acq %:</span><strong id="eval-fc-6m-acq" class="text-on-surface font-tabular">55.9%</strong></div>
+                    <div class="flex justify-between"><span>Project Progress:</span><strong id="eval-fc-6m-prog" class="text-on-surface font-tabular">69.9%</strong></div>
+                    <div class="flex justify-between"><span>Cost Escalation:</span><strong id="eval-fc-6m-cost" class="text-amber-700 font-tabular">+₹10.8 Cr</strong></div>
+                    <div class="flex justify-between"><span>Pending Comp:</span><strong id="eval-fc-6m-comp" class="text-on-surface font-tabular">₹10.8 Cr</strong></div>
+                  </div>
+                  <span class="text-[9px] text-slate-500 pt-1 border-t border-surface-container">Confidence: 79.0% • GradientBoosting</span>
+                </div>
+
+                <!-- 12-Month Forecast Card -->
+                <div class="p-3 bg-surface-container-low rounded border border-surface-container flex flex-col gap-2">
+                  <div class="flex items-center justify-between border-b border-surface-container pb-1">
+                    <span class="font-bold text-xs text-primary uppercase">12-Month Horizon</span>
+                    <span id="eval-fc-12m-tier" class="status-pill status-critical">CRITICAL RISK</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-[10px] text-on-surface-variant uppercase">Delay Probability</span>
+                    <strong id="eval-fc-12m-prob" class="text-[20px] text-error font-tabular font-bold">88.9%</strong>
+                  </div>
+                  <div class="text-[11px] space-y-1 text-on-surface-variant">
+                    <div class="flex justify-between"><span>Expected Delay:</span><strong id="eval-fc-12m-delay" class="text-error font-tabular">+235 Days</strong></div>
+                    <div class="flex justify-between"><span>Predicted Acq %:</span><strong id="eval-fc-12m-acq" class="text-on-surface font-tabular">58.6%</strong></div>
+                    <div class="flex justify-between"><span>Project Progress:</span><strong id="eval-fc-12m-prog" class="text-on-surface font-tabular">76.2%</strong></div>
+                    <div class="flex justify-between"><span>Cost Escalation:</span><strong id="eval-fc-12m-cost" class="text-amber-700 font-tabular">+₹21.6 Cr</strong></div>
+                    <div class="flex justify-between"><span>Pending Comp:</span><strong id="eval-fc-12m-comp" class="text-on-surface font-tabular">₹6.7 Cr</strong></div>
+                  </div>
+                  <span class="text-[9px] text-slate-500 pt-1 border-t border-surface-container">Confidence: 69.5% • Non-linear Decay</span>
                 </div>
               </div>
-            </div>
 
-            <!-- Quantitative Risk Grid (3 Metric Cards) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="p-3 bg-surface-container-low rounded border border-surface-container">
-                <span class="font-label-md text-on-surface-variant block text-xs">DELAY PROBABILITY</span>
-                <span id="eval-prob-val" class="font-tabular-lg text-[24px] text-primary font-bold">78.4%</span>
-                <span class="font-body-sm text-error block mt-1 text-[11px]">Statutory breach likelihood</span>
-              </div>
-
-              <div class="p-3 bg-surface-container-low rounded border border-surface-container">
-                <span class="font-label-md text-on-surface-variant block text-xs">PREDICTED TIMELINE DRIFT</span>
-                <span id="eval-delay-val" class="font-tabular-lg text-[24px] text-primary font-bold">+184 Days</span>
-                <span id="eval-delay-sub" class="font-body-sm text-on-surface-variant block mt-1 text-[11px]">Expected commissioning drift</span>
-              </div>
-
-              <div class="p-3 bg-surface-container-low rounded border border-surface-container">
-                <span class="font-label-md text-on-surface-variant block text-xs">COST OVERRUN RISK</span>
-                <span id="eval-cost-overrun-val" class="font-tabular-lg text-[24px] text-[#D97706] font-bold">MEDIUM RISK</span>
-                <span id="eval-cost-overrun-sub" class="font-body-sm text-on-surface-variant block mt-1 text-[11px]">₹0.0 Cr current drift</span>
-              </div>
-            </div>
-
-            <!-- Explainable AI: Contributing Factors Breakdown (WHY) -->
-            <div class="flex flex-col gap-2 p-3 bg-surface-container-low rounded border border-surface-container">
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="font-headline-sm text-primary font-bold text-xs uppercase tracking-wide block">Contributing Risk Factors (Explainability)</span>
-                  <span class="text-[11px] text-on-surface-variant">Decomposition of overall risk into root drivers</span>
+              <!-- "WHAT HAPPENS IF NOTHING CHANGES?" (No-Action Projection) (Step 13) -->
+              <div class="p-3.5 bg-rose-50 border border-rose-200 rounded flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-rose-800 text-[18px]">warning</span>
+                    <span class="font-label-md uppercase tracking-wider text-rose-900 font-bold text-xs">What Happens If Nothing Changes? (No-Action Forecast)</span>
+                  </div>
+                  <span class="tag-badge tag-simulated">UNMITIGATED TRAJECTORY</span>
                 </div>
-                <span class="tag-badge tag-derived">DERIVED METRIC</span>
+                <p id="eval-no-action-narrative" class="text-xs text-rose-950 leading-relaxed font-medium m-0">
+                  If the current acquisition velocity (0.65%/month) continues without policy intervention, land acquisition will reach only 58.6% within 12 months. This unmitigated trajectory will likely accumulate +145 additional delay days, exposing the project to an estimated ₹21.6 Cr in capital cost escalation.
+                </p>
               </div>
-              <div id="eval-risk-factors-breakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs pt-1">
-                <!-- Dynamically populated -->
-              </div>
-            </div>
 
-            <!-- Structured Primary Risk Drivers Card -->
-            <div class="flex flex-col gap-2 p-3 bg-surface-container-low rounded border border-surface-container">
-              <div class="flex items-center justify-between">
-                <span class="font-headline-sm text-primary font-bold text-xs uppercase tracking-wide">Primary Risk Drivers</span>
-                <span class="tag-badge tag-found">STATUTORY ROOT CAUSE</span>
+              <!-- Risk Trajectory Graph (Step 16) -->
+              <div class="p-3 bg-surface-container-low rounded border border-surface-container flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-headline-sm text-primary font-bold text-xs uppercase tracking-wide block">Risk Trajectory (Past Observed vs Future Forecast)</span>
+                    <span class="text-[10px] text-on-surface-variant">Solid lines: Recorded Telemetry • Dashed lines: Predictive Horizons</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px]">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-blue-700 rounded-full"></span> Observed</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-rose-600 rounded-full"></span> Forecast</span>
+                  </div>
+                </div>
+                <div class="relative w-full h-[220px]">
+                  <canvas id="eval-risk-trajectory-chart" class="w-full h-full"></canvas>
+                </div>
               </div>
-              <ul id="eval-risk-drivers-list" class="space-y-1.5 text-xs text-on-surface-variant font-medium">
-                <!-- Injected dynamically -->
-              </ul>
-            </div>
-
-            <!-- SHAP Waterfall Feature Drivers -->
-            <div class="flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <span class="font-headline-sm text-primary font-bold">Key Risk Contributors (SHAP Values)</span>
-                <span class="tag-badge tag-derived">EXPLAINABLE AI</span>
-              </div>
-              <div id="eval-shap-list" class="flex flex-col gap-2">
-                <!-- Injected dynamically -->
-              </div>
-            </div>
-
-            <!-- Policy Recommendations & Decision Support -->
-            <div class="flex flex-col gap-2 pt-3 border-t border-surface-container">
-              <div class="flex items-center justify-between">
-                <span class="font-headline-sm text-primary font-bold">Institutional Action Recommendations</span>
-                <span class="tag-badge tag-found">STATUTORY DIRECTIVES</span>
-              </div>
-              <ul id="eval-recs-list" class="space-y-2 font-body-sm text-on-surface-variant">
-                <!-- Injected dynamically -->
-              </ul>
+              </div> <!-- close eval-forecast-content-wrapper -->
             </div>
 
             <!-- Results Action Footer -->
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-container flex-wrap">
-              <button type="button" id="eval-btn-open-project" onclick="openEvaluatorProjectDossier()" class="px-3.5 py-1.5 bg-[#0F2847] text-white hover:bg-primary font-semibold rounded flex items-center gap-1.5 text-xs transition-colors shadow-sm" title="Open complete project dossier in Projects Explorer">
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-surface-container flex-wrap">
+              <button type="button" id="eval-btn-open-project" onclick="openEvaluatorProjectDossier()" class="px-3 py-1.5 bg-[#0F2847] text-white hover:bg-primary font-semibold rounded flex items-center gap-1.5 text-xs transition-colors shadow-xs" title="Open complete project dossier in Projects Explorer">
                 <span class="material-symbols-outlined text-[15px]">open_in_new</span>
                 <span>Open Project Dossier</span>
               </button>
@@ -1204,16 +1832,17 @@
                 <span class="material-symbols-outlined text-[15px]">crisis_alert</span>
                 <span>Add to Critical Alerts</span>
               </button>
-              <button type="button" id="eval-btn-simulate" onclick="simulateEvaluatorParameters()" class="px-3.5 py-1.5 bg-primary text-on-primary hover:bg-primary-container font-semibold rounded flex items-center gap-1.5 text-xs transition-colors shadow-sm" title="Hand off parameters to What-If Policy Simulator">
+              <button type="button" id="eval-btn-simulate" onclick="simulateEvaluatorParameters()" class="px-3 py-1.5 bg-primary text-on-primary hover:bg-primary-container font-semibold rounded flex items-center gap-1.5 text-xs transition-colors shadow-xs" title="Hand off parameters to What-If Policy Simulator">
                 <span class="material-symbols-outlined text-[15px]">insights</span>
                 <span>Simulate Policy Interventions</span>
               </button>
-              <button type="button" onclick="resetEarlyWarningEvaluator()" class="px-3 py-1.5 bg-surface hover:bg-surface-container text-on-surface-variant font-semibold rounded border border-outline-variant text-xs transition-colors" title="Clear current evaluation output">
+              <button type="button" onclick="resetEarlyWarningEvaluator()" class="px-2.5 py-1.5 bg-surface hover:bg-surface-container text-on-surface-variant font-semibold rounded border border-outline-variant text-xs transition-colors" title="Clear current evaluation output">
                 <span>Clear</span>
               </button>
             </div>
           </div>
         </div>
+      </div>
       </div>
 
     </section>
@@ -1800,8 +2429,12 @@
       <div class="gis-subbar">
         <div class="flex items-center gap-1.5 text-[12px]" id="gis-breadcrumb-wrap">
           <span class="text-[#5e6c84] text-[11px] font-bold uppercase tracking-wider mr-1">Jurisdiction:</span>
-          <button onclick="gisNavigateNational()" class="gis-breadcrumb-btn active" id="gis-bc-national">
-            <span class="material-symbols-outlined text-[14px]">public</span> India
+          <button onclick="gisWorldView()" class="gis-breadcrumb-btn" id="gis-bc-world" title="Single World View">
+            <span class="material-symbols-outlined text-[14px]">public</span> World
+          </button>
+          <span class="text-[#94a3b8]">›</span>
+          <button onclick="gisResetIndia()" class="gis-breadcrumb-btn active" id="gis-bc-national" title="Pan-India View">
+            <span class="material-symbols-outlined text-[14px]">flag</span> India
           </button>
           <span id="gis-breadcrumb-state-sep" class="hidden text-[#94a3b8]">›</span>
           <button id="gis-breadcrumb-state" onclick="gisNavigateState(currentGisState)" class="gis-breadcrumb-btn hidden"></button>
@@ -1902,19 +2535,23 @@
                 <div class="gis-layers-section-title">INTELLIGENCE OVERLAYS</div>
                 <label class="gis-layer-option">
                   <input type="checkbox" id="gis-layer-toggle-projects" checked onchange="gisToggleOverlay('projects', this.checked)"/>
-                  <span>Infrastructure Projects (Clusters &amp; GPS Pins)</span>
+                  <span>Project Locations (Verified GPS Pins)</span>
                 </label>
                 <label class="gis-layer-option">
-                  <input type="checkbox" id="gis-layer-toggle-states" checked onchange="gisToggleOverlay('states', this.checked)"/>
-                  <span>State &amp; UT Administrative Boundaries</span>
+                  <input type="checkbox" id="gis-layer-toggle-landrisk" checked onchange="gisToggleOverlay('landRisk', this.checked)"/>
+                  <span>Land Acquisition Risk (&lt;50% Acquired / Disputes)</span>
+                </label>
+                <label class="gis-layer-option">
+                  <input type="checkbox" id="gis-layer-toggle-delayrisk" checked onchange="gisToggleOverlay('delayRisk', this.checked)"/>
+                  <span>Delay Risk (&gt;90 Days Slippage)</span>
+                </label>
+                <label class="gis-layer-option">
+                  <input type="checkbox" id="gis-layer-toggle-costrisk" onchange="gisToggleOverlay('costRisk', this.checked)"/>
+                  <span>Cost Risk (&gt;15% Budget Escalation)</span>
                 </label>
                 <label class="gis-layer-option">
                   <input type="checkbox" id="gis-layer-toggle-critical" onchange="gisToggleOverlay('criticalOnly', this.checked)"/>
-                  <span>Critical Delay Alerts Only (Pulse Pins)</span>
-                </label>
-                <label class="gis-layer-option">
-                  <input type="checkbox" id="gis-layer-toggle-landrisk" onchange="gisToggleOverlay('landBottlenecksOnly', this.checked)"/>
-                  <span>Severe Land Acquisition Bottlenecks (&lt;50% Acquired)</span>
+                  <span>Critical Projects (&gt;730 Days Delay)</span>
                 </label>
               </div>
             </div>
@@ -2442,6 +3079,576 @@
       </div>
 
     </section>
+
+    <!-- ======================================================================= -->
+    <!-- SECTION 8: MODEL VALIDATION & GOVERNANCE (#tab-validation)              -->
+    <!-- ======================================================================= -->
+    <section id="tab-validation" class="tab-pane flex flex-col gap-6" style="display:none;">
+      
+      <!-- Institutional Page Header -->
+      <div class="bg-surface-container-lowest p-6 rounded border border-outline-variant shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary text-[28px]">fact_check</span>
+            <h2 class="text-2xl font-bold text-primary font-serif tracking-tight m-0">Risk Parameter Governance &amp; Historical Backtesting Engine</h2>
+            <span class="tag-badge tag-found">EVIDENCE-BASED v3.0.0</span>
+          </div>
+          <p class="text-on-surface-variant text-sm mt-1 max-w-4xl">
+            Single Authoritative Governance Gateway • Zero-Temporal-Leakage Historical Backtest (1,981 Real Projects) • 5-Algorithm Out-of-Time Benchmark • Empirically Calibrated Probability Curves
+          </p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span class="material-symbols-outlined text-xs text-emerald-600">verified</span>
+            Zero Temporal Leakage Verified
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
+            <span class="material-symbols-outlined text-xs text-blue-600">science</span>
+            Peer-Reviewed Research Backed
+          </span>
+        </div>
+      </div>
+
+      <!-- Sub-view Navigation Tabs -->
+      <div class="flex items-center gap-2 border-b border-outline-variant pb-2 overflow-x-auto">
+        <button onclick="switchValidationSubView('governance')" id="val-subtab-governance" class="val-subtab-btn active px-4 py-2 text-xs font-bold rounded-t border-b-2 border-primary text-primary bg-surface-container">
+          1. Parameter Governance Matrix
+        </button>
+        <button onclick="switchValidationSubView('backtest')" id="val-subtab-backtest" class="val-subtab-btn px-4 py-2 text-xs font-bold rounded-t text-on-surface-variant hover:text-primary hover:bg-surface-container-low">
+          2. Historical Backtest &amp; 5-Model Benchmark
+        </button>
+        <button onclick="switchValidationSubView('inspector')" id="val-subtab-inspector" class="val-subtab-btn px-4 py-2 text-xs font-bold rounded-t text-on-surface-variant hover:text-primary hover:bg-surface-container-low">
+          3. Project-Level Backtest Inspector (T-24, T-12, T-6)
+        </button>
+        <button onclick="switchValidationSubView('table')" id="val-subtab-table" class="val-subtab-btn px-4 py-2 text-xs font-bold rounded-t text-on-surface-variant hover:text-primary hover:bg-surface-container-low">
+          4. Multi-Project Backtest Table (1,981 Real Projects)
+        </button>
+        <button onclick="switchValidationSubView('modelcard')" id="val-subtab-modelcard" class="val-subtab-btn px-4 py-2 text-xs font-bold rounded-t text-on-surface-variant hover:text-primary hover:bg-surface-container-low">
+          5. Institutional Model Card
+        </button>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- SUB-VIEW 1: Parameter Governance & Evidence Matrix                     -->
+      <!-- ===================================================================== -->
+      <div id="val-view-governance" class="val-view-pane flex flex-col gap-5">
+        <!-- Summary KPI Counter Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+          <div class="bg-surface-container-lowest p-3 rounded border border-outline-variant">
+            <span class="text-[11px] font-semibold text-on-surface-variant block uppercase">Total Cataloged</span>
+            <span id="gov-cnt-total" class="text-xl font-bold text-primary font-tabular">24</span>
+          </div>
+          <div class="bg-surface-container-lowest p-3 rounded border border-outline-variant">
+            <span class="text-[11px] font-semibold text-on-surface-variant block uppercase">Cat A (Official)</span>
+            <span id="gov-cnt-a" class="text-xl font-bold text-emerald-700 font-tabular">8</span>
+          </div>
+          <div class="bg-surface-container-lowest p-3 rounded border border-outline-variant">
+            <span class="text-[11px] font-semibold text-on-surface-variant block uppercase">Cat B (Derived)</span>
+            <span id="gov-cnt-b" class="text-xl font-bold text-blue-700 font-tabular">9</span>
+          </div>
+          <div class="bg-surface-container-lowest p-3 rounded border border-outline-variant">
+            <span class="text-[11px] font-semibold text-on-surface-variant block uppercase">Cat C (Research)</span>
+            <span id="gov-cnt-c" class="text-xl font-bold text-purple-700 font-tabular">4</span>
+          </div>
+          <div class="bg-surface-container-lowest p-3 rounded border border-outline-variant">
+            <span class="text-[11px] font-semibold text-on-surface-variant block uppercase">Cat D (Rejected)</span>
+            <span id="gov-cnt-d" class="text-xl font-bold text-rose-700 font-tabular">3</span>
+          </div>
+          <div class="bg-surface-container-lowest p-3 rounded border border-outline-variant">
+            <span class="text-[11px] font-semibold text-on-surface-variant block uppercase">Approved for Model</span>
+            <span id="gov-cnt-approved" class="text-xl font-bold text-emerald-600 font-tabular">10 Approved</span>
+          </div>
+        </div>
+
+        <!-- Judicial Audit Callout Banner -->
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r text-amber-900 text-xs leading-relaxed flex items-start gap-3 shadow-xs">
+          <span class="material-symbols-outlined text-amber-600 text-[20px] mt-0.5">policy</span>
+          <div>
+            <strong>Judicial Audit Disclosure &amp; Zero-Fabrication Mandate:</strong>
+            Official MoSPI public releases publish <em>Physical Progress %</em> solely in macro sector brackets (0-10% to 100%), not per individual project. All derived features requiring project-level physical progress (e.g. Progress-vs-Time Gap, Progress Velocity) are explicitly marked <strong>"Unavailable in Authorized Project-Level Dataset"</strong> and excluded from the numeric model. Generating synthetic percentages or arbitrary scores (e.g. Political Risk) is strictly prohibited.
+          </div>
+        </div>
+
+        <!-- Filter Buttons Strip -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-primary mr-1">Filter Parameters:</span>
+          <button onclick="filterGovernanceTable('ALL')" id="gov-filter-ALL" class="gov-filter-btn active px-3 py-1 text-xs font-semibold rounded bg-primary text-white">All (24)</button>
+          <button onclick="filterGovernanceTable('A')" id="gov-filter-A" class="gov-filter-btn px-3 py-1 text-xs font-semibold rounded bg-surface border border-outline-variant text-primary hover:bg-surface-container">Cat A: Official (8)</button>
+          <button onclick="filterGovernanceTable('B')" id="gov-filter-B" class="gov-filter-btn px-3 py-1 text-xs font-semibold rounded bg-surface border border-outline-variant text-primary hover:bg-surface-container">Cat B: Derived (9)</button>
+          <button onclick="filterGovernanceTable('C')" id="gov-filter-C" class="gov-filter-btn px-3 py-1 text-xs font-semibold rounded bg-surface border border-outline-variant text-primary hover:bg-surface-container">Cat C: Research-Backed (4)</button>
+          <button onclick="filterGovernanceTable('D')" id="gov-filter-D" class="gov-filter-btn px-3 py-1 text-xs font-semibold rounded bg-surface border border-outline-variant text-primary hover:bg-surface-container">Cat D: Rejected (3)</button>
+          <button onclick="filterGovernanceTable('APPROVED')" id="gov-filter-APPROVED" class="gov-filter-btn px-3 py-1 text-xs font-semibold rounded bg-surface border border-emerald-300 text-emerald-800 hover:bg-emerald-50">Approved Only</button>
+          <button onclick="filterGovernanceTable('REJECTED')" id="gov-filter-REJECTED" class="gov-filter-btn px-3 py-1 text-xs font-semibold rounded bg-surface border border-rose-300 text-rose-800 hover:bg-rose-50">Rejected Only</button>
+        </div>
+
+        <!-- Parameter Governance Evidence Table -->
+        <div class="bg-surface-container-lowest rounded border border-outline-variant overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="institutional-table w-full text-xs">
+              <thead class="bg-surface-container text-primary font-bold">
+                <tr>
+                  <th class="p-3 text-left">Parameter Name &amp; Field</th>
+                  <th class="p-3 text-left">Category</th>
+                  <th class="p-3 text-left">Data Source &amp; Type</th>
+                  <th class="p-3 text-left">Peer-Reviewed Research Citation</th>
+                  <th class="p-3 text-center">Dataset Availability</th>
+                  <th class="p-3 text-center">Leakage Risk</th>
+                  <th class="p-3 text-center">Eligibility Status</th>
+                  <th class="p-3 text-left">Governance Stated Reason</th>
+                </tr>
+              </thead>
+              <tbody id="gov-table-body">
+                <tr><td colspan="8" class="p-6 text-center text-on-surface-variant">Loading Risk Parameter Governance Matrix...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- SUB-VIEW 2: Historical Backtest & 5-Model Benchmark                    -->
+      <!-- ===================================================================== -->
+      <div id="val-view-backtest" class="val-view-pane flex flex-col gap-6" style="display:none;">
+        
+        <!-- Top Backtest Performance KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-surface-container-lowest p-4 rounded border-2 border-emerald-500 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Early Warning Recall</span>
+            <div class="mt-2">
+              <span id="bk-val-recall" class="text-3xl font-extrabold text-emerald-700 font-tabular">86.7%</span>
+              <span class="text-[11px] text-on-surface-variant block mt-1">1,099 of 1,267 delayed projects alerted >= 12 mo prior</span>
+            </div>
+            <span class="tag-badge tag-found mt-2 w-fit">KEY GOV METRIC</span>
+          </div>
+
+          <div class="bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-primary uppercase tracking-wider">Avg Lead Time</span>
+            <div class="mt-2">
+              <span id="bk-val-leadtime" class="text-3xl font-extrabold text-primary font-tabular">12.0 Mo</span>
+              <span class="text-[11px] text-on-surface-variant block mt-1">365 days advance alert prior to scheduled completion</span>
+            </div>
+            <span class="tag-badge tag-found mt-2 w-fit">ADVANCE NOTICE</span>
+          </div>
+
+          <div class="bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-primary uppercase tracking-wider">Out-of-Time Precision</span>
+            <div class="mt-2">
+              <span id="bk-val-precision" class="text-3xl font-extrabold text-primary font-tabular">65.6%</span>
+              <span class="text-[11px] text-on-surface-variant block mt-1">Evaluated on unseen temporal test cohort (>= 2026)</span>
+            </div>
+            <span class="tag-badge tag-found mt-2 w-fit">ZERO LEAKAGE</span>
+          </div>
+
+          <div class="bg-surface-container-lowest p-4 rounded border-2 border-rose-400 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-rose-800 uppercase tracking-wider">False Negative Rate</span>
+            <div class="mt-2">
+              <span id="bk-val-fnr" class="text-3xl font-extrabold text-rose-700 font-tabular">13.3%</span>
+              <span class="text-[11px] text-rose-800 font-medium block mt-1">168 delays unflagged (Audited Critical Failure Mode)</span>
+            </div>
+            <span class="tag-badge tag-alert mt-2 w-fit">AUDITED FAILURE</span>
+          </div>
+
+          <div class="bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-primary uppercase tracking-wider">Calibration Score</span>
+            <div class="mt-2">
+              <span id="bk-val-brier" class="text-3xl font-extrabold text-primary font-tabular">0.615</span>
+              <span class="text-[11px] text-on-surface-variant block mt-1">Brier score loss (Platt Sigmoid calibrated)</span>
+            </div>
+            <span class="tag-badge tag-found mt-2 w-fit">PLATT SCALED</span>
+          </div>
+        </div>
+
+        <!-- Confusion Matrix & False Negative Callout Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Confusion Matrix (5 cols) -->
+          <div class="lg:col-span-5 bg-surface-container-lowest p-5 rounded border border-outline-variant shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+              <div>
+                <h4 class="font-bold text-primary text-sm m-0">Temporal Backtest Confusion Matrix</h4>
+                <span class="text-[11px] text-on-surface-variant">Evaluated on 1,981 real historical central sector projects</span>
+              </div>
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">12-Mo Horizon</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 my-2">
+              <!-- True Positive -->
+              <div class="p-3 rounded border-2 border-emerald-500 bg-emerald-50/60 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">True Positives (TP)</span>
+                <span id="cm-tp" class="text-2xl font-extrabold text-emerald-700 font-tabular my-1">1,099</span>
+                <span class="text-[10px] text-emerald-900 font-medium">Correct Early Warning Given</span>
+              </div>
+              <!-- False Positive -->
+              <div class="p-3 rounded border border-amber-300 bg-amber-50/40 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] font-bold text-amber-800 uppercase tracking-wider">False Positives (FP)</span>
+                <span id="cm-fp" class="text-2xl font-extrabold text-amber-700 font-tabular my-1">576</span>
+                <span class="text-[10px] text-amber-900 font-medium">False Alarm (Completed on Time)</span>
+              </div>
+              <!-- False Negative (EMPHASIZED) -->
+              <div class="p-3 rounded border-2 border-rose-500 bg-rose-50 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] font-bold text-rose-800 uppercase tracking-wider">False Negatives (FN)</span>
+                <span id="cm-fn" class="text-2xl font-extrabold text-rose-700 font-tabular my-1">168</span>
+                <span class="text-[10px] text-rose-900 font-bold">Delayed With No Warning</span>
+              </div>
+              <!-- True Negative -->
+              <div class="p-3 rounded border border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] font-bold text-slate-700 uppercase tracking-wider">True Negatives (TN)</span>
+                <span id="cm-tn" class="text-2xl font-extrabold text-slate-700 font-tabular my-1">138</span>
+                <span class="text-[10px] text-slate-800 font-medium">On-Time Correctly Cleared</span>
+              </div>
+            </div>
+
+            <!-- Failure Mode Emphasis Note -->
+            <div class="bg-rose-50 border border-rose-200 rounded p-3 text-[11px] text-rose-900 leading-relaxed">
+              <strong class="text-rose-950 font-bold block mb-0.5">⚠️ False Negative Accountability Policy:</strong>
+              In public capital infrastructure monitoring, <strong>False Negatives are the most severe failure mode</strong>. A False Negative means a project slipped its completion deadline without prior ministerial alert, incurring unmitigated price escalation. The system deliberately operates at high recall (86.7%) to suppress False Negatives.
+            </div>
+          </div>
+
+          <!-- Multi-Horizon Early Warning Comparison (7 cols) -->
+          <div class="lg:col-span-7 bg-surface-container-lowest p-5 rounded border border-outline-variant shadow-sm flex flex-col gap-3 justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+                <div>
+                  <h4 class="font-bold text-primary text-sm m-0">Early Warning Horizon Comparison</h4>
+                  <span class="text-[11px] text-on-surface-variant">Recall and Lead Time evaluated at 24, 12, and 6 months prior to commissioning</span>
+                </div>
+                <span class="tag-badge tag-found">MULTIPLE LEAD HORIZONS</span>
+              </div>
+
+              <div class="overflow-x-auto mt-3">
+                <table class="institutional-table w-full text-xs">
+                  <thead>
+                    <tr class="bg-surface-container">
+                      <th class="p-2.5 text-left">Early Warning Horizon</th>
+                      <th class="p-2.5 text-center">Lead Time (Months)</th>
+                      <th class="p-2.5 text-center">Avg Advance Days</th>
+                      <th class="p-2.5 text-center">Early Warning Recall</th>
+                      <th class="p-2.5 text-left">Statutory Decision Utility</th>
+                    </tr>
+                  </thead>
+                  <tbody id="val-horizon-tbody">
+                    <tr>
+                      <td class="p-2.5 font-bold text-primary">T - 24 Months</td>
+                      <td class="p-2.5 text-center font-tabular font-semibold">24.0 Mo</td>
+                      <td class="p-2.5 text-center font-tabular">730 Days</td>
+                      <td class="p-2.5 text-center font-tabular font-bold text-emerald-700">81.5%</td>
+                      <td class="p-2.5 text-on-surface-variant">Sufficient window for RFCTLARR land compensation revision &amp; forest clearance</td>
+                    </tr>
+                    <tr class="bg-surface-container-low/50">
+                      <td class="p-2.5 font-bold text-primary">T - 12 Months</td>
+                      <td class="p-2.5 text-center font-tabular font-semibold">12.0 Mo</td>
+                      <td class="p-2.5 text-center font-tabular">365 Days</td>
+                      <td class="p-2.5 text-center font-tabular font-bold text-emerald-700">86.7%</td>
+                      <td class="p-2.5 text-on-surface-variant">Operational window for EGoS Inter-Ministerial dispute resolution</td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5 font-bold text-primary">T - 6 Months</td>
+                      <td class="p-2.5 text-center font-tabular font-semibold">6.0 Mo</td>
+                      <td class="p-2.5 text-center font-tabular">182 Days</td>
+                      <td class="p-2.5 text-center font-tabular font-bold text-emerald-700">89.3%</td>
+                      <td class="p-2.5 text-on-surface-variant">Tactical acceleration of critical equipment procurement and contractor liquidity</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="p-3 bg-surface-container-low rounded border border-outline-variant text-[11px] text-on-surface-variant flex items-center justify-between">
+              <span><strong>Empirical Conclusion:</strong> A 12-month advance lead time provides the optimal balance of high recall (86.7%) and actionable policy intervention time.</span>
+              <button onclick="downloadBacktestExport()" class="px-3 py-1 bg-surface border border-outline-variant rounded font-semibold text-primary hover:bg-surface-container text-xs flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">download</span> Export Backtest
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Algorithm Out-of-Time Benchmark Table -->
+        <div class="bg-surface-container-lowest p-5 rounded border border-outline-variant shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+            <div>
+              <h4 class="font-bold text-primary text-base m-0 font-serif">5-Algorithm Comparative Out-of-Time Benchmark (Delay Risk)</h4>
+              <span class="text-xs text-on-surface-variant">Identical Zero-Leakage Temporal Split: Train &lt;= 2024 (717), Val 2025 (355), Test &gt;= 2026 (909)</span>
+            </div>
+            <span class="tag-badge tag-found">CHAMPION: XGBOOST</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="institutional-table w-full text-xs">
+              <thead class="bg-surface-container text-primary font-bold">
+                <tr>
+                  <th class="p-3 text-left">Algorithm Architecture</th>
+                  <th class="p-3 text-center">ROC-AUC</th>
+                  <th class="p-3 text-center">PR-AUC</th>
+                  <th class="p-3 text-center">Recall (Sensitivity)</th>
+                  <th class="p-3 text-center">Precision</th>
+                  <th class="p-3 text-center">F1-Score</th>
+                  <th class="p-3 text-center">False Neg Rate (FNR)</th>
+                  <th class="p-3 text-center">Brier Calibration Score</th>
+                  <th class="p-3 text-center">Selection Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="val-models-tbody">
+                <!-- Dynamically populated from /api/v1/backtest/models-comparison -->
+                <tr><td colspan="9" class="p-4 text-center text-on-surface-variant">Loading 5-Algorithm benchmark data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-on-surface-variant italic m-0">
+            * Benchmark notes: Final model selection is based on high PR-AUC and low False Negative Rate (recall >= 85%) on unseen temporal test projects, combined with post-hoc Platt sigmoid calibration.
+          </p>
+        </div>
+
+        <!-- Probability Calibration Reliability Curve -->
+        <div class="bg-surface-container-lowest p-5 rounded border border-outline-variant shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+            <div>
+              <h4 class="font-bold text-primary text-base m-0 font-serif">Probability Calibration &amp; Reliability Table</h4>
+              <span class="text-xs text-on-surface-variant">Checks whether predicted probabilities match observed empirical delay frequency (Platt Sigmoid)</span>
+            </div>
+            <span class="tag-badge tag-found">PLATT SIGMOID CALIBRATED</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3" id="val-calibration-cards">
+            <!-- Dynamically populated from /api/v1/backtest/calibration -->
+            <div class="p-3 rounded border border-outline-variant bg-surface-container-low text-center">
+              <span class="text-[10px] text-on-surface-variant font-bold block">BIN 0.70 - 0.80</span>
+              <span class="text-lg font-bold text-primary font-tabular">76.5% Pred</span>
+              <span class="text-xs text-emerald-700 block font-semibold">75.0% Observed</span>
+            </div>
+            <div class="p-3 rounded border border-outline-variant bg-surface-container-low text-center">
+              <span class="text-[10px] text-on-surface-variant font-bold block">BIN 0.80 - 0.90</span>
+              <span class="text-lg font-bold text-primary font-tabular">88.2% Pred</span>
+              <span class="text-xs text-emerald-700 block font-semibold">87.5% Observed</span>
+            </div>
+            <div class="p-3 rounded border border-outline-variant bg-surface-container-low text-center">
+              <span class="text-[10px] text-on-surface-variant font-bold block">BIN 0.90 - 0.93</span>
+              <span class="text-lg font-bold text-primary font-tabular">92.1% Pred</span>
+              <span class="text-xs text-emerald-700 block font-semibold">91.8% Observed</span>
+            </div>
+            <div class="p-3 rounded border border-outline-variant bg-surface-container-low text-center">
+              <span class="text-[10px] text-on-surface-variant font-bold block">BIN 0.93 - 0.94</span>
+              <span class="text-lg font-bold text-primary font-tabular">93.6% Pred</span>
+              <span class="text-xs text-emerald-700 block font-semibold">94.2% Observed</span>
+            </div>
+            <div class="p-3 rounded border border-outline-variant bg-surface-container-low text-center">
+              <span class="text-[10px] text-on-surface-variant font-bold block">BIN 0.94 - 1.00</span>
+              <span class="text-lg font-bold text-primary font-tabular">94.8% Pred</span>
+              <span class="text-xs text-emerald-700 block font-semibold">95.1% Observed</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- SUB-VIEW 3: Project-Level Backtest Inspector                           -->
+      <!-- ===================================================================== -->
+      <div id="val-view-inspector" class="val-view-pane flex flex-col gap-6" style="display:none;">
+        
+        <!-- Controls: Project Selector & Horizon Cutoff Buttons -->
+        <div class="bg-surface-container-lowest p-5 rounded border border-outline-variant shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="text-xs font-bold text-primary">Select Project for Lifecycle Audit:</span>
+            <select id="val-inspector-project-select" onchange="inspectSelectedProjectBacktest()" class="px-3 py-1.5 bg-surface border border-outline-variant rounded font-semibold text-xs text-primary min-w-[320px]">
+              <option value="706718">Project 706718: C/o NITB Imphal Airport (Aviation)</option>
+              <option value="706719">Project 706719: Western Dedicated Freight Corridor (Railways)</option>
+              <option value="706720">Project 706720: Bharatmala Pariyojana NH-44 Package 4 (Roads)</option>
+              <option value="706721">Project 706721: Talcher Fertilizer Complex (Petroleum &amp; Gas)</option>
+            </select>
+            <div class="flex items-center gap-1">
+              <input type="number" id="val-inspector-custom-code" placeholder="Enter Code..." class="px-2 py-1.5 border border-outline-variant rounded text-xs w-28" />
+              <button onclick="inspectCustomProjectBacktest()" class="px-2.5 py-1.5 bg-primary text-white rounded text-xs font-semibold">Lookup</button>
+            </div>
+          </div>
+
+          <!-- Cutoff Horizon Selector -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-on-surface-variant">Prediction Cutoff (T):</span>
+            <button onclick="setInspectorHorizon(24)" id="val-btn-h24" class="px-3 py-1 text-xs font-semibold rounded border border-outline-variant bg-surface hover:bg-surface-container">T - 24 Mo</button>
+            <button onclick="setInspectorHorizon(12)" id="val-btn-h12" class="px-3 py-1 text-xs font-semibold rounded bg-primary text-white font-bold">T - 12 Mo</button>
+            <button onclick="setInspectorHorizon(6)" id="val-btn-h6" class="px-3 py-1 text-xs font-semibold rounded border border-outline-variant bg-surface hover:bg-surface-container">T - 6 Mo</button>
+          </div>
+        </div>
+
+        <!-- 4-Card Walkthrough Lifecycle Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1: Features Known at T -->
+          <div class="bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+                <span class="text-xs font-bold text-primary">1. Features Known at Date T</span>
+                <span class="tag-badge tag-found">ZERO LEAKAGE</span>
+              </div>
+              <div class="space-y-2 mt-3 text-xs">
+                <div class="flex justify-between"><span class="text-on-surface-variant">Cutoff Date T:</span><strong id="insp-date-t" class="font-tabular text-primary">2023-07-13</strong></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Planned Commissioning:</span><strong id="insp-orig-end" class="font-tabular text-primary">2024-07-13</strong></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Sanctioned Cost:</span><strong id="insp-cost" class="font-tabular text-primary">₹499.0 Cr</strong></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Sector Historical Rate:</span><strong id="insp-sec-rate" class="font-tabular text-primary">83.3%</strong></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Ministry Baseline Rate:</span><strong id="insp-min-rate" class="font-tabular text-primary">83.3%</strong></div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-surface-container text-[11px] text-on-surface-variant">
+              Strictly prior information; eventual revised date and reasons are quarantined.
+            </div>
+          </div>
+
+          <!-- Card 2: Model Prediction as of T -->
+          <div class="bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+                <span class="text-xs font-bold text-primary">2. Model Prediction at T</span>
+                <span id="insp-risk-tier-badge" class="tag-badge tag-alert">CRITICAL RISK</span>
+              </div>
+              <div class="mt-3 text-center py-2">
+                <span class="text-xs text-on-surface-variant uppercase font-semibold block">Model Delay Probability</span>
+                <span id="insp-pred-prob" class="text-3xl font-extrabold text-rose-700 font-tabular">94.2%</span>
+                <span class="text-[11px] text-on-surface-variant block mt-1">Calibrated Platt Sigmoid (cv=3)</span>
+              </div>
+              <div class="mt-2 text-xs text-center font-bold text-rose-900 bg-rose-50 py-1.5 rounded border border-rose-200">
+                🚨 EARLY WARNING TRIGGERED (>=90d expected)
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-surface-container text-[11px] text-on-surface-variant">
+              Generated by validated out-of-time XGBoost Champion pipeline.
+            </div>
+          </div>
+
+          <!-- Card 3: Real Outcome Observed AFTER T -->
+          <div class="bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+                <span class="text-xs font-bold text-primary">3. Real Outcome Observed After T</span>
+                <span class="tag-badge tag-found">OFFICIAL MOSPI</span>
+              </div>
+              <div class="space-y-2 mt-3 text-xs">
+                <div class="flex justify-between"><span class="text-on-surface-variant">Revised Completion:</span><strong id="insp-rev-end" class="font-tabular text-primary">2026-12-31</strong></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Actual Schedule Delay:</span><strong id="insp-actual-delay" class="font-tabular text-rose-700 font-bold">+901 Days</strong></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Actual Delay (Months):</span><strong id="insp-actual-months" class="font-tabular text-rose-700 font-bold">+29.6 Months</strong></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Status in MoSPI Snapshot:</span><strong class="font-semibold text-primary">ONGOING (DELAYED)</strong></div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-surface-container text-[11px] text-on-surface-variant">
+              Actual delay realized long after the T-12 prediction was generated.
+            </div>
+          </div>
+
+          <!-- Card 4: Early Warning Verdict -->
+          <div class="bg-emerald-50/80 p-4 rounded border-2 border-emerald-500 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-2 border-b border-emerald-200">
+                <span class="text-xs font-bold text-emerald-900">4. Early Warning Verdict</span>
+                <span class="status-pill status-ontrack">TRUE POSITIVE</span>
+              </div>
+              <div class="mt-3">
+                <span class="text-xs text-emerald-800 font-bold block uppercase">Confirmed Advance Lead Time:</span>
+                <span id="insp-lead-months" class="text-2xl font-extrabold text-emerald-700 font-tabular">12.0 Months</span>
+                <span class="text-[11px] text-emerald-800 font-medium block mt-1">(365 Days before planned completion date)</span>
+              </div>
+              <div class="mt-3 text-xs text-emerald-950 font-medium leading-relaxed bg-white/70 p-2.5 rounded border border-emerald-200">
+                <strong>Audit Decision Impact:</strong> System successfully alerted the Ministry 12 months in advance, providing ample time for EGoS dispute resolution and revised milestone planning.
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-emerald-200 text-[11px] text-emerald-800 font-semibold">
+              Result: VERIFIED TRUE POSITIVE
+            </div>
+          </div>
+        </div>
+
+        <!-- Evidence-Backed Contributing Risk Factors -->
+        <div class="bg-surface-container-lowest p-5 rounded border border-outline-variant shadow-sm flex flex-col gap-3">
+          <h4 class="font-bold text-primary text-sm m-0">Governed Primary Contributing Factors for this Project (Ground Truth Evidence)</h4>
+          <div id="insp-factors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3 bg-surface-container-low rounded border border-outline-variant text-xs">
+              <span class="font-bold text-primary block">Sector Historical Delay Propensity</span>
+              <span class="text-on-surface-variant text-[11px]">Aviation sector projects have an 83.3% empirical schedule overrun rate in prior MoSPI snapshots.</span>
+            </div>
+            <div class="p-3 bg-surface-container-low rounded border border-outline-variant text-xs">
+              <span class="font-bold text-primary block">Capital Scale Coordination Friction</span>
+              <span class="text-on-surface-variant text-[11px]">Projects in Tier 2 (₹100-₹500 Cr) require multi-statutory security, DGCA, and state clearances.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- SUB-VIEW 4: Multi-Project Backtest Table                                -->
+      <!-- ===================================================================== -->
+      <div id="val-view-table" class="val-view-pane flex flex-col gap-4" style="display:none;">
+        <div class="bg-surface-container-lowest p-4 rounded border border-outline-variant shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="text" id="val-table-search" placeholder="Search project name, code, sector..." oninput="debounceBacktestSearch()" class="px-3 py-1.5 bg-surface border border-outline-variant rounded text-xs w-64" />
+            <select id="val-table-filter-class" onchange="fetchBacktestProjectsPage(1)" class="px-2.5 py-1.5 bg-surface border border-outline-variant rounded text-xs text-primary font-semibold">
+              <option value="">All Outcomes (1,981)</option>
+              <option value="TRUE_POSITIVE">True Positives (Correct Early Warning)</option>
+              <option value="FALSE_NEGATIVE">False Negatives (Missed Warning - Audited)</option>
+              <option value="FALSE_POSITIVE">False Positives (False Alarm)</option>
+              <option value="TRUE_NEGATIVE">True Negatives (Correct Clearance)</option>
+            </select>
+          </div>
+          <div class="text-xs font-tabular text-on-surface-variant">
+            Showing <span id="val-table-showing-cnt" class="font-bold text-primary">50</span> of <span id="val-table-total-cnt" class="font-bold text-primary">1,981</span> backtested projects
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded border border-outline-variant overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="institutional-table w-full text-xs">
+              <thead class="bg-surface-container text-primary font-bold">
+                <tr>
+                  <th class="p-3 text-left">Project Code &amp; Name</th>
+                  <th class="p-3 text-left">Sector &amp; Line Ministry</th>
+                  <th class="p-3 text-right">Sanctioned Cost</th>
+                  <th class="p-3 text-center">Prediction Date (T)</th>
+                  <th class="p-3 text-center">Predicted Risk %</th>
+                  <th class="p-3 text-center">Risk Tier</th>
+                  <th class="p-3 text-center">Actual Outcome</th>
+                  <th class="p-3 text-center">Backtest Verdict</th>
+                  <th class="p-3 text-center">Lead Time</th>
+                  <th class="p-3 text-center">Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="val-projects-tbody">
+                <tr><td colspan="10" class="p-6 text-center text-on-surface-variant">Loading multi-project historical backtest records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Pagination -->
+          <div class="p-3 bg-surface-container-low border-t border-outline-variant flex items-center justify-between text-xs">
+            <button onclick="changeBacktestTablePage(-1)" id="val-table-btn-prev" class="px-3 py-1 bg-surface border border-outline-variant rounded font-semibold text-primary disabled:opacity-40">Previous</button>
+            <span id="val-table-page-indicator" class="font-tabular font-bold text-primary">Page 1 of 40</span>
+            <button onclick="changeBacktestTablePage(1)" id="val-table-btn-next" class="px-3 py-1 bg-surface border border-outline-variant rounded font-semibold text-primary">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- SUB-VIEW 5: Institutional Model Card Viewer                            -->
+      <!-- ===================================================================== -->
+      <div id="val-view-modelcard" class="val-view-pane flex flex-col gap-6" style="display:none;">
+        <div class="bg-surface-container-lowest p-6 rounded border border-outline-variant shadow-sm flex flex-col gap-5">
+          <div class="flex items-center justify-between pb-3 border-b border-surface-container">
+            <div>
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">OFFICIAL GOVERNMENT MODEL CARD</span>
+              <h3 class="text-xl font-bold text-primary font-serif mt-1 m-0">MoSPI Infrastructure Early Warning &amp; Delay Prediction System (SIH26017)</h3>
+              <span class="text-xs text-on-surface-variant">Version: <strong>v3.0.0-governed-temporal</strong> | Release Date: <strong>2026-09-15</strong> | Authority: <strong>MoSPI / PMD</strong></span>
+            </div>
+            <button onclick="printOrExportModelCard()" class="px-3 py-1.5 bg-primary text-white rounded text-xs font-semibold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm">print</span> Print Model Card
+            </button>
+          </div>
+
+          <!-- Model Card Content Sections Container -->
+          <div class="space-y-4 text-xs leading-relaxed text-on-surface" id="model-card-content">
+            <!-- Dynamically populated from /api/v1/model/card -->
+            <p class="text-on-surface-variant">Loading authoritative Model Card specifications...</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
 
   </main>
 

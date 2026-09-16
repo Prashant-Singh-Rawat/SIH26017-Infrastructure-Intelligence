@@ -328,6 +328,104 @@ def simulate_interventions(base_input: dict, interventions: dict, project_contex
             "confidence_pct": 80
         })
 
+    if interventions.get("dbt_compensation_release", False) or interventions.get("accelerate_compensation", False):
+        # Direct Escrow DBT Release
+        recovery_credits += 35
+        selected_interventions_meta.append({
+            "id": "dbt_compensation",
+            "name": "Direct Benefit Transfer (DBT) Escrow Compensation Release",
+            "description": "PFMS-integrated Aadhaar direct compensation deposit to landholders.",
+            "recovery_days": 35,
+            "cost_impact_cr": 0.0,
+            "authority": "District Collector & Competent Authority (CALA)",
+            "eligibility": "ELIGIBLE",
+            "confidence_pct": 89
+        })
+
+    if interventions.get("increase_team_capacity", False) or interventions.get("team_capacity_augmentation", False):
+        # Dedicated SLAO & Surveyor Deployment
+        recovery_credits += 25
+        selected_interventions_meta.append({
+            "id": "team_capacity",
+            "name": "Augment Land Acquisition Team & Surveyor Capacity",
+            "description": "Deploy 2 additional Special Land Acquisition Officer (SLAO) units with DGPS survey kits.",
+            "recovery_days": 25,
+            "cost_impact_cr": 0.0,
+            "authority": "State Revenue Department & Project Directorate",
+            "eligibility": "ELIGIBLE",
+            "confidence_pct": 85
+        })
+
+    if interventions.get("accelerate_rr", False):
+        # Section 31 R&R Model Colony Handover
+        recovery_credits += 30
+        selected_interventions_meta.append({
+            "id": "accelerate_rr",
+            "name": "Accelerate Section 31 R&R Scheme Implementation",
+            "description": "Fast-track model resettlement colonies and one-time subsistence grants.",
+            "recovery_days": 30,
+            "cost_impact_cr": 0.0,
+            "authority": "Commissioner for Rehabilitation and Resettlement",
+            "eligibility": "ELIGIBLE",
+            "confidence_pct": 83
+        })
+
+    if interventions.get("resolve_mutation", False) or interventions.get("revenue_mutation_camps", False):
+        # Special District Revenue Mutation Camp
+        recovery_credits += 20
+        selected_interventions_meta.append({
+            "id": "resolve_mutation",
+            "name": "Special Revenue Mutation & Title Correction Camps",
+            "description": "Conduct weekend circle officer mutation camps to rectify outdated land titles.",
+            "recovery_days": 20,
+            "cost_impact_cr": 0.0,
+            "authority": "Tehsildar & District Land Records Officer",
+            "eligibility": "ELIGIBLE",
+            "confidence_pct": 87
+        })
+
+    if interventions.get("resolve_inter_dept", False) or interventions.get("inter_department_clearance", False):
+        # PM GatiShakti Inter-Ministerial NPG Clearance
+        recovery_credits += 25
+        selected_interventions_meta.append({
+            "id": "inter_dept_npg",
+            "name": "Resolve Inter-Department Clearances (PM GatiShakti NPG)",
+            "description": "Bypass sequential clearances for railway crossings and defense corridors via automated NPG screening.",
+            "recovery_days": 25,
+            "cost_impact_cr": 0.0,
+            "authority": "Network Planning Group (NPG) & Line Ministries",
+            "eligibility": "ELIGIBLE",
+            "confidence_pct": 86
+        })
+
+    if interventions.get("prioritize_villages", False) or interventions.get("village_grievance_camps", False):
+        # High-Friction Village Priority Grievance Resolution
+        recovery_credits += 20
+        selected_interventions_meta.append({
+            "id": "prioritize_villages",
+            "name": "Prioritize High-Resistance Villages via Public Grievance Cells",
+            "description": "Establish on-site administrative camps in top 20% friction villages.",
+            "recovery_days": 20,
+            "cost_impact_cr": 0.0,
+            "authority": "Sub-Divisional Magistrate (SDM)",
+            "eligibility": "ELIGIBLE",
+            "confidence_pct": 82
+        })
+
+    if interventions.get("increase_monitoring", False) or interventions.get("increase_review_freq", False) or interventions.get("review_frequency", False):
+        # Bi-Weekly Chief Secretary & PMG Video-Conference Review
+        recovery_credits += 20
+        selected_interventions_meta.append({
+            "id": "review_frequency",
+            "name": "Bi-Weekly Chief Secretary Review Frequency",
+            "description": "High-level fortnightly review ensuring inter-agency accountability and rapid barrier removal.",
+            "recovery_days": 20,
+            "cost_impact_cr": 0.0,
+            "authority": "Chief Secretary & Cabinet Secretariat PMG",
+            "eligibility": "ELIGIBLE",
+            "confidence_pct": 88
+        })
+
     # Net projected delay: calculate strictly without impossible negative results
     if base_delay_days > 0:
         actual_recovery_days = min(base_delay_days, recovery_credits)

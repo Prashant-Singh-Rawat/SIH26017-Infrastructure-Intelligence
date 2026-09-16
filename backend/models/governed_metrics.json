@@ -1,0 +1,305 @@
+{
+  "model_version": "v3.0.0-governed-temporal",
+  "evaluation_timestamp": "2026-09-15T12:27:47.662192",
+  "temporal_partitions": {
+    "train_period": "<= 2024-12-31",
+    "train_samples": 717,
+    "val_period": "2025-01-01 to 2025-12-31",
+    "val_samples": 355,
+    "test_period": ">= 2026-01-01",
+    "test_samples": 909
+  },
+  "delay_champion": {
+    "algorithm": "XGBoost",
+    "calibrated": true,
+    "calibration_method": "Platt Sigmoid Scaling",
+    "metrics": {
+      "accuracy": 0.297,
+      "precision": 0.297,
+      "recall": 1.0,
+      "f1": 0.458,
+      "roc_auc": 0.4588,
+      "pr_auc": 0.2641,
+      "false_positive_rate": 1.0,
+      "false_negative_rate": 0.0,
+      "brier_score": 0.6154,
+      "confusion_matrix": {
+        "true_positives": 270,
+        "true_negatives": 0,
+        "false_positives": 639,
+        "false_negatives": 0,
+        "critical_warning": "0 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "raw_metrics": {
+      "accuracy": 0.3069,
+      "precision": 0.3,
+      "recall": 1.0,
+      "f1": 0.4615,
+      "roc_auc": 0.5287,
+      "pr_auc": 0.307,
+      "false_positive_rate": 0.9859,
+      "false_negative_rate": 0.0,
+      "brier_score": 0.6059,
+      "confusion_matrix": {
+        "true_positives": 270,
+        "true_negatives": 9,
+        "false_positives": 630,
+        "false_negatives": 0,
+        "critical_warning": "0 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    }
+  },
+  "cost_champion": {
+    "algorithm": "Gradient Boosting",
+    "calibrated": true,
+    "calibration_method": "Platt Sigmoid Scaling",
+    "metrics": {
+      "accuracy": 0.6601,
+      "precision": 0.2021,
+      "recall": 0.4043,
+      "f1": 0.2695,
+      "roc_auc": 0.602,
+      "pr_auc": 0.221,
+      "false_positive_rate": 0.293,
+      "false_negative_rate": 0.5957,
+      "brier_score": 0.2056,
+      "confusion_matrix": {
+        "true_positives": 57,
+        "true_negatives": 543,
+        "false_positives": 225,
+        "false_negatives": 84,
+        "critical_warning": "84 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "raw_metrics": {
+      "accuracy": 0.6667,
+      "precision": 0.2128,
+      "recall": 0.4255,
+      "f1": 0.2837,
+      "roc_auc": 0.6176,
+      "pr_auc": 0.2179,
+      "false_positive_rate": 0.2891,
+      "false_negative_rate": 0.5745,
+      "brier_score": 0.2009,
+      "confusion_matrix": {
+        "true_positives": 60,
+        "true_negatives": 546,
+        "false_positives": 222,
+        "false_negatives": 81,
+        "critical_warning": "81 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    }
+  },
+  "delay_benchmark_comparison": {
+    "Logistic Regression": {
+      "accuracy": 0.3058,
+      "precision": 0.2997,
+      "recall": 1.0,
+      "f1": 0.4611,
+      "roc_auc": 0.5211,
+      "pr_auc": 0.2832,
+      "false_positive_rate": 0.9875,
+      "false_negative_rate": 0.0,
+      "brier_score": 0.6069,
+      "confusion_matrix": {
+        "true_positives": 270,
+        "true_negatives": 8,
+        "false_positives": 631,
+        "false_negatives": 0,
+        "critical_warning": "0 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "Random Forest": {
+      "accuracy": 0.297,
+      "precision": 0.297,
+      "recall": 1.0,
+      "f1": 0.458,
+      "roc_auc": 0.5317,
+      "pr_auc": 0.2974,
+      "false_positive_rate": 1.0,
+      "false_negative_rate": 0.0,
+      "brier_score": 0.6043,
+      "confusion_matrix": {
+        "true_positives": 270,
+        "true_negatives": 0,
+        "false_positives": 639,
+        "false_negatives": 0,
+        "critical_warning": "0 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.3234,
+      "precision": 0.3029,
+      "recall": 0.9815,
+      "f1": 0.4629,
+      "roc_auc": 0.4923,
+      "pr_auc": 0.2722,
+      "false_positive_rate": 0.9546,
+      "false_negative_rate": 0.0185,
+      "brier_score": 0.6143,
+      "confusion_matrix": {
+        "true_positives": 265,
+        "true_negatives": 29,
+        "false_positives": 610,
+        "false_negatives": 5,
+        "critical_warning": "5 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.3069,
+      "precision": 0.3,
+      "recall": 1.0,
+      "f1": 0.4615,
+      "roc_auc": 0.5287,
+      "pr_auc": 0.307,
+      "false_positive_rate": 0.9859,
+      "false_negative_rate": 0.0,
+      "brier_score": 0.6059,
+      "confusion_matrix": {
+        "true_positives": 270,
+        "true_negatives": 9,
+        "false_positives": 630,
+        "false_negatives": 0,
+        "critical_warning": "0 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "LightGBM": {
+      "accuracy": 0.308,
+      "precision": 0.2994,
+      "recall": 0.9926,
+      "f1": 0.4601,
+      "roc_auc": 0.5325,
+      "pr_auc": 0.3081,
+      "false_positive_rate": 0.9812,
+      "false_negative_rate": 0.0074,
+      "brier_score": 0.6047,
+      "confusion_matrix": {
+        "true_positives": 268,
+        "true_negatives": 12,
+        "false_positives": 627,
+        "false_negatives": 2,
+        "critical_warning": "2 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    }
+  },
+  "cost_benchmark_comparison": {
+    "Logistic Regression": {
+      "accuracy": 0.6755,
+      "precision": 0.2038,
+      "recall": 0.3759,
+      "f1": 0.2643,
+      "roc_auc": 0.572,
+      "pr_auc": 0.1842,
+      "false_positive_rate": 0.2695,
+      "false_negative_rate": 0.6241,
+      "brier_score": 0.2009,
+      "confusion_matrix": {
+        "true_positives": 53,
+        "true_negatives": 561,
+        "false_positives": 207,
+        "false_negatives": 88,
+        "critical_warning": "88 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "Random Forest": {
+      "accuracy": 0.6304,
+      "precision": 0.1924,
+      "recall": 0.4326,
+      "f1": 0.2664,
+      "roc_auc": 0.583,
+      "pr_auc": 0.2043,
+      "false_positive_rate": 0.3333,
+      "false_negative_rate": 0.5674,
+      "brier_score": 0.2237,
+      "confusion_matrix": {
+        "true_positives": 61,
+        "true_negatives": 512,
+        "false_positives": 256,
+        "false_negatives": 80,
+        "critical_warning": "80 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.6667,
+      "precision": 0.2128,
+      "recall": 0.4255,
+      "f1": 0.2837,
+      "roc_auc": 0.6176,
+      "pr_auc": 0.2179,
+      "false_positive_rate": 0.2891,
+      "false_negative_rate": 0.5745,
+      "brier_score": 0.2009,
+      "confusion_matrix": {
+        "true_positives": 60,
+        "true_negatives": 546,
+        "false_positives": 222,
+        "false_negatives": 81,
+        "critical_warning": "81 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.6876,
+      "precision": 0.2058,
+      "recall": 0.3546,
+      "f1": 0.2604,
+      "roc_auc": 0.6082,
+      "pr_auc": 0.2073,
+      "false_positive_rate": 0.2513,
+      "false_negative_rate": 0.6454,
+      "brier_score": 0.2072,
+      "confusion_matrix": {
+        "true_positives": 50,
+        "true_negatives": 575,
+        "false_positives": 193,
+        "false_negatives": 91,
+        "critical_warning": "91 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    },
+    "LightGBM": {
+      "accuracy": 0.6722,
+      "precision": 0.1922,
+      "recall": 0.3475,
+      "f1": 0.2475,
+      "roc_auc": 0.5825,
+      "pr_auc": 0.1949,
+      "false_positive_rate": 0.2682,
+      "false_negative_rate": 0.6525,
+      "brier_score": 0.2109,
+      "confusion_matrix": {
+        "true_positives": 49,
+        "true_negatives": 562,
+        "false_positives": 206,
+        "false_negatives": 92,
+        "critical_warning": "92 delayed projects missed (False Negatives) \u2014 represents direct oversight liability."
+      }
+    }
+  },
+  "calibration_curve": [
+    {
+      "mean_predicted_probability": 0.7658,
+      "observed_positive_fraction": 1.0,
+      "calibration_gap": 0.2342
+    },
+    {
+      "mean_predicted_probability": 0.9344,
+      "observed_positive_fraction": 0.2963,
+      "calibration_gap": 0.6381
+    }
+  ],
+  "governed_features": {
+    "categorical": [
+      "sector_name",
+      "line_ministry",
+      "cost_scale_bucket"
+    ],
+    "numerical": [
+      "original_cost_cr",
+      "log_original_cost",
+      "original_end_year",
+      "original_end_quarter",
+      "sector_historical_delay_rate",
+      "ministry_historical_delay_rate"
+    ]
+  }
+}
